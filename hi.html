@@ -184,6 +184,7 @@ table.reg{width:100%;border-collapse:collapse;font-size:15px}
 .tag.ok{background:var(--okBg);color:var(--ok)}.tag.bad{background:var(--badBg);color:var(--bad)}
 .empty{padding:30px;text-align:center;color:var(--mut)}
 .small{font-size:13px;color:var(--mut)}
+.tools input[type=checkbox]{flex:none;min-width:0;min-height:0;width:20px;height:20px;padding:0}.lib td:first-child{white-space:nowrap}
 .lib{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.lib th{text-align:left;color:var(--mut);font-weight:600;font-size:13px;padding:6px;border-bottom:2px solid var(--ink)}.lib td{padding:6px;border-bottom:1px solid var(--line)}
 .lf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}.lf input,.lf select{min-height:42px;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px;width:100%}
 details.box summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32px}
@@ -196,13 +197,16 @@ details.box summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32p
     <div class="box"><h3>टीम व टेक्नीशियन के हिसाब से क्षमता (kW)</h3><div id="bytech"></div></div>
     <div class="box"><h3>कुल मटेरियल खपत</h3><table class="mat"><tbody id="matsum"></tbody></table></div>
   </div>
-  <details class="box" id="mbox" style="margin-top:16px">
-    <summary>मास्टर डेटा — कस्टमर, मॉड्यूल और इन्वर्टर लाइब्रेरी <span class="small" id="msum"></span></summary>
-    <p class="small">1) Customer Master Database से "Full backup (JSON)" या "Customer master (full Excel)" को CSV में सेव करके नीचे के <b>इम्पोर्ट</b> बटन से लाएँ। 2) मॉड्यूल और इन्वर्टर के डेटाशीट मान एक बार यहाँ भरें (या टेम्पलेट CSV भरकर इम्पोर्ट करें)। 3) "टीम मास्टर फ़ाइल भेजें" से यह सब हर टेक्नीशियन को भेजें; वे उसे अपने ऐप में इम्पोर्ट कर लें।</p>
-    <div class="tools" style="margin:8px 0"><button class="btn p" id="mexp" style="flex:none">टीम मास्टर फ़ाइल भेजें</button><button class="btn" id="mtpl">लाइब्रेरी टेम्पलेट CSV</button></div>
-    <h3 style="margin:16px 0 0;font-size:16px">प्रोजेक्ट अप्रूवल व मटेरियल डिस्पैच</h3><p class="small" style="margin:4px 0 0">इंस्टॉलेशन तभी शुरू हो सकता है जब अप्रूवल मिल चुका हो और मटेरियल डिस्पैच हो चुका हो। Customer Master का Stage "Material dispatch" या बाद का हो तो अप्रूवल, और "Installation" या बाद का हो तो डिस्पैच अपने आप माना जाता है। यहाँ हाथ से लगाया गया टिक Stage से ऊपर माना जाता है। बदलाव के बाद Team master फ़ाइल भेजें।</p>
+  <details class="box" id="gbox" open style="margin-top:16px">
+    <summary>प्रोजेक्ट अप्रूवल व मटेरियल डिस्पैच</summary>
+    <p class="small" style="margin:4px 0 0">इंस्टॉलेशन तभी शुरू हो सकता है जब अप्रूवल मिल चुका हो और मटेरियल डिस्पैच हो चुका हो। Customer Master का Stage "Material dispatch" या बाद का हो तो अप्रूवल, और "Installation" या बाद का हो तो डिस्पैच अपने आप माना जाता है। यहाँ हाथ से लगाया गया टिक Stage से ऊपर माना जाता है। बदलाव के बाद Team master फ़ाइल भेजें।</p>
     <div class="tools" style="margin:8px 0"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="gateOn" style="width:20px;height:20px"> अप्रूवल और डिस्पैच के बिना इंस्टॉलेशन रोकें</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="recvOn" style="width:20px;height:20px"> टीम ख़ुद सामान रिसीव कर सकती है (चालान नंबर और फ़ोटो के साथ)</label><input id="gq" type="search" placeholder="प्रोजेक्ट, कस्टमर या कोड से खोजें" style="flex:1;min-width:180px;min-height:42px;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gall"> पूरे हो चुके प्रोजेक्ट भी दिखाएँ</label></div>
     <div class="scroll"><table class="lib" id="gtab"><thead><tr><th>प्रोजेक्ट</th><th>कस्टमर</th><th>Stage</th><th>अप्रूवल</th><th>तारीख / अप्रूवल नंबर</th><th>डिस्पैच (सामान के हिसाब से)</th><th>तारीख / चालान नंबर</th></tr></thead><tbody id="glist"></tbody></table></div>
+  </details>
+  <details class="box" id="mbox" style="margin-top:16px">
+    <summary>मास्टर डेटा — टीम, कस्टमर, मॉड्यूल और इन्वर्टर लाइब्रेरी <span class="small" id="msum"></span></summary>
+    <p class="small">1) Customer Master Database से "Full backup (JSON)" या "Customer master (full Excel)" को CSV में सेव करके नीचे के <b>इम्पोर्ट</b> बटन से लाएँ। 2) मॉड्यूल और इन्वर्टर के डेटाशीट मान एक बार यहाँ भरें (या टेम्पलेट CSV भरकर इम्पोर्ट करें)। 3) "टीम मास्टर फ़ाइल भेजें" से यह सब हर टेक्नीशियन को भेजें; वे उसे अपने ऐप में इम्पोर्ट कर लें।</p>
+    <div class="tools" style="margin:8px 0"><button class="btn p" id="mexp" style="flex:none">टीम मास्टर फ़ाइल भेजें</button><button class="btn" id="mtpl">लाइब्रेरी टेम्पलेट CSV</button></div>
     <h3 style="margin:16px 0 0;font-size:16px">टीम और टेक्नीशियन</h3><p class="small" style="margin:4px 0 0">हर टेक्नीशियन का नाम और उसकी टीम एक बार यहाँ भरें। फ़ील्ड में नाम चुनते ही टीम अपने आप भर जाएगी, और डैशबोर्ड में टीम के हिसाब से देख सकेंगे।</p>
     <div class="lf" id="tfm"><input data-k="name" placeholder="टेक्नीशियन का नाम*"><input data-k="team" placeholder="टीम*" list="dl-team"><input data-k="phone" placeholder="मोबाइल"><button class="btn" type="button" id="tadd">जोड़ें</button><button class="btn" type="button" id="tcan" hidden>रद्द</button></div>
     <div class="scroll"><table class="lib"><thead><tr><th>टेक्नीशियन</th><th>टीम</th><th>मोबाइल</th><th></th></tr></thead><tbody id="tlist"></tbody></table></div>

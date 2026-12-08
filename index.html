@@ -184,6 +184,7 @@ table.reg{width:100%;border-collapse:collapse;font-size:15px}
 .tag.ok{background:var(--okBg);color:var(--ok)}.tag.bad{background:var(--badBg);color:var(--bad)}
 .empty{padding:30px;text-align:center;color:var(--mut)}
 .small{font-size:13px;color:var(--mut)}
+.tools input[type=checkbox]{flex:none;min-width:0;min-height:0;width:20px;height:20px;padding:0}.lib td:first-child{white-space:nowrap}
 .lib{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.lib th{text-align:left;color:var(--mut);font-weight:600;font-size:13px;padding:6px;border-bottom:2px solid var(--ink)}.lib td{padding:6px;border-bottom:1px solid var(--line)}
 .lf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}.lf input,.lf select{min-height:42px;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px;width:100%}
 details.box summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32px}
@@ -196,13 +197,16 @@ details.box summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32p
     <div class="box"><h3>Capacity by team & technician (kW)</h3><div id="bytech"></div></div>
     <div class="box"><h3>Total material used</h3><table class="mat"><tbody id="matsum"></tbody></table></div>
   </div>
-  <details class="box" id="mbox" style="margin-top:16px">
-    <summary>Master data — customers, module & inverter library <span class="small" id="msum"></span></summary>
-    <p class="small">1) In the Customer Master Database, export "Full backup (JSON)" (or save "Customer master (full Excel)" as CSV) and bring it in with the <b>Import</b> button below. 2) Enter each module and inverter datasheet once here (or fill the template CSV and import it). 3) Use "Send team master file" to share all of this with every technician; they import it into their own app.</p>
-    <div class="tools" style="margin:8px 0"><button class="btn p" id="mexp" style="flex:none">Send team master file</button><button class="btn" id="mtpl">Library template CSV</button></div>
-    <h3 style="margin:16px 0 0;font-size:16px">Project approval & material dispatch</h3><p class="small" style="margin:4px 0 0">Installation can start only after approval is received and material is dispatched. A Customer Master stage of "Material dispatch" or later counts as approved, and "Installation" or later as dispatched. A tick set here by hand overrides the stage. After changes, send the Team master file.</p>
+  <details class="box" id="gbox" open style="margin-top:16px">
+    <summary>Project approval & material dispatch</summary>
+    <p class="small" style="margin:4px 0 0">Installation can start only after approval is received and material is dispatched. A Customer Master stage of "Material dispatch" or later counts as approved, and "Installation" or later as dispatched. A tick set here by hand overrides the stage. After changes, send the Team master file.</p>
     <div class="tools" style="margin:8px 0"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="gateOn" style="width:20px;height:20px"> Block installation without approval and dispatch</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="recvOn" style="width:20px;height:20px"> Team may receive material itself (with challan number and photo)</label><input id="gq" type="search" placeholder="Search project, customer or code" style="flex:1;min-width:180px;min-height:42px;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gall"> Show completed projects too</label></div>
     <div class="scroll"><table class="lib" id="gtab"><thead><tr><th>Project</th><th>Customer</th><th>Stage</th><th>Approval</th><th>Date / approval no.</th><th>Dispatch (by material)</th><th>Date / challan no.</th></tr></thead><tbody id="glist"></tbody></table></div>
+  </details>
+  <details class="box" id="mbox" style="margin-top:16px">
+    <summary>Master data — teams, customers, module & inverter library <span class="small" id="msum"></span></summary>
+    <p class="small">1) In the Customer Master Database, export "Full backup (JSON)" (or save "Customer master (full Excel)" as CSV) and bring it in with the <b>Import</b> button below. 2) Enter each module and inverter datasheet once here (or fill the template CSV and import it). 3) Use "Send team master file" to share all of this with every technician; they import it into their own app.</p>
+    <div class="tools" style="margin:8px 0"><button class="btn p" id="mexp" style="flex:none">Send team master file</button><button class="btn" id="mtpl">Library template CSV</button></div>
     <h3 style="margin:16px 0 0;font-size:16px">Teams & technicians</h3><p class="small" style="margin:4px 0 0">Enter each technician and their team once here. In the field, picking the name fills the team, and the dashboard can be viewed team by team.</p>
     <div class="lf" id="tfm"><input data-k="name" placeholder="Technician name*"><input data-k="team" placeholder="Team*" list="dl-team"><input data-k="phone" placeholder="Mobile"><button class="btn" type="button" id="tadd">Add</button><button class="btn" type="button" id="tcan" hidden>Cancel</button></div>
     <div class="scroll"><table class="lib"><thead><tr><th>Technician</th><th>Team</th><th>Mobile</th><th></th></tr></thead><tbody id="tlist"></tbody></table></div>
