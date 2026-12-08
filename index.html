@@ -44,7 +44,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="row">
     <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><circle cx="25" cy="8" r="5" fill="#f6b800"/><path d="M3 30 9 14h20l-6 16Z" fill="#0d2f8a" stroke="#fff" stroke-width="1.4"/><path d="M8.6 22h17.8M6 26.5h18M15 14l-3 16M22 14l-3 16" stroke="#fff" stroke-width="1"/></svg>
     <h1>Solar Installation Report</h1>
-    <a class="pill" id="lang" href="hi.html" hidden style="color:#fff;text-decoration:none;min-height:32px;display:inline-flex;align-items:center">हिंदी</a><button class="pill" id="sync" type="button" style="border:0;color:inherit;cursor:pointer;min-height:32px">Offline app</button>
+    <a class="pill" id="lang" href="hi.html" hidden style="color:#fff;text-decoration:none;min-height:32px;display:inline-flex;align-items:center">हिंदी</a>
+<button class="pill" id="sync" type="button" style="border:0;color:inherit;cursor:pointer;min-height:32px">Offline app</button>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="tb-field" aria-selected="true">Field form</button>
@@ -222,7 +223,7 @@ details.box summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32p
   <div class="tools">
     <select id="tf" aria-label="Team" style="min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px" hidden><option value="">All teams</option></select>
     <input id="q" type="search" placeholder="Search by customer code, name, technician or panel/inverter serial">
-    <button class="btn" id="csv">Excel (CSV) download</button><button class="btn" id="scsv">Serial numbers CSV</button>
+    <button class="btn" id="csv">Excel (CSV) download</button><button class="btn" id="stexp">Status for Customer Master</button><button class="btn" id="scsv">Serial numbers CSV</button>
   </div>
   <div class="tools" style="margin-top:0">
     <button class="btn p" id="exp" style="flex:none">Send to office</button>
@@ -259,7 +260,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 
 const TECHS=[];
 const F={
-s0:[['tech','Technician name','tech',1],['team','Team (fills in when technician is chosen)','pick:dl-team'],['i_date','Installation date','date',1],['cust_id','Customer code (CUS-…) — details fill in when selected','pick:dl-cust'],['proj_id','Project ID (PRJ-…)','pick:dl-proj'],['work','Work done in this visit','checks',1],['c_name','Customer name','text',1],['c_phone','Mobile number','tel',1],['c_cons','Consumer / K number','text'],['c_meter','Meter number','text'],['discom','DISCOM','text'],['c_addr','Address','area',1],['c_loc','Location (Google Maps link / village)','text'],['sys_type','System type','sel:On-grid|Hybrid|Off-grid'],['sys_kw','System size (kW)','num',1]],
+s0:[['tech','Technician name','tech',1],['team','Team (fills in when technician is chosen)','pick:dl-team'],['i_date','Installation date','date',1],['cust_id','Customer code (CUS-…) — details fill in when selected','pick:dl-cust'],['proj_id','Project ID (PRJ-…)','pick:dl-proj'],['work','Work done in this visit','checks',1],['c_name','Customer name','text',1],['c_phone','Mobile number','tel'],['c_cons','Consumer / K number','text'],['c_meter','Meter number','text'],['discom','DISCOM','text'],['c_addr','Address','area'],['c_loc','Location (Google Maps link / village)','text'],['sys_type','System type','sel:On-grid|Hybrid|Off-grid'],['sys_kw','System size (kW)','num',1]],
 sst:[['struct','Structure','sel:GI|Hot-dip GI|Aluminium|MS painted'],['struct_kg','Structure weight (kg)','num'],['struct_src','Structure source','selv:ready=Ready-made (factory)|site=Fabricated at site|custom=Customised (with changes)'],['fab_status','Fabrication / customisation status','selv:na=Not applicable|notstarted=Not started|progress=In progress|done=Completed'],['fab_note','Fabrication details (size, height, changes, work left)','area']],
 spm:[['p_model','Module model — datasheet fills in when selected','pick:dl-mod'],['p_make','Panel make','text',1],['p_type','Panel type','sel:Mono PERC|TOPCon|Bifacial|HJT|Poly'],['p_watt','Panel watt (Wp)','num',1],['p_qty','Number of panels','num',1],['p_serial','Panel serial numbers (one per line)','areascan']],
 sdc:[['inv_model','Inverter model — details fill in when selected','pick:dl-inv'],['inv_make','Inverter make','text',1],['inv_kw','Inverter capacity (kW)','num',1],['inv_serial','Inverter serial number','scan',1],['dc_cable','DC cable (m)','num'],['ac_cable','AC cable (m)','num'],['acdb','ACDB (qty)','num'],['dcdb','DCDB (qty)','num'],['mc4','MC4 connectors (pairs)','num'],['conduit','Conduit / pipe (m)','num'],['net_meter','Net meter','sel:Installed|Applied|Pending']],
@@ -324,6 +325,9 @@ function kwCalc(){const kw=n($('#i-p_watt').value)*n($('#i-p_qty').value)/1000,s
 /* ---------- master data: customers, projects, module & inverter library ---------- */
 let M=Object.assign({gates:{},techs:[],customers:[],projects:[],modules:[],inverters:[],updated:0,custFrom:''},ls.get('sr_master',{}));
 const digits=v=>String(v||'').replace(/\D/g,'').slice(-10);
+const slimCust=c=>({id:String(c.id||''),name:String(c.name||''),kw:c.kw||'',status:c.status||''});
+const slimTech=t=>({name:String(t.name||''),team:String(t.team||'')});
+if(!M.office&&/^(Team master|टीम मास्टर)$/.test(M.custFrom||'')&&(M.customers.some(c=>c.phone||c.addr||c.consumer||c.meter||c.discom||c.city||c.pin)||(M.techs||[]).some(t=>t.phone))){M.customers=M.customers.map(slimCust);M.techs=(M.techs||[]).map(slimTech);try{ls.set('sr_master',M)}catch(e){}}
 const mkey=x=>(String(x.make||'').trim()+' '+String(x.model||'').trim()).trim();
 const DEV=(()=>{let d=ls.get('sr_dev','');if(!d){d='D-'+Math.random().toString(36).slice(2,6).toUpperCase();ls.set('sr_dev',d)}return d})();
 const techOf=nm=>(M.techs||[]).find(t=>t.name.trim().toLowerCase()===String(nm||'').trim().toLowerCase());
@@ -354,8 +358,9 @@ function drawRecv(s){let box=$('#recvbox');if(!box){$('#info-gate').insertAdjace
   <div class="rcvf" hidden><label class="f">Where the material came from<select data-k="src">${['Picked up from godown','Directly from supplier','From another site','Other'].map(o=>`<option>${o}</option>`).join('')}</select></label><label class="f">Challan / bill no. <b>*</b><input data-k="ref"></label>
   <label class="btn s" style="display:inline-flex;align-items:center">📷 Photo of challan *<input type="file" data-k="photo" accept="image/*" capture="environment" hidden></label><img data-k="prev" alt="" hidden style="max-width:120px;border-radius:8px;display:block;margin:6px 0">
   <span class="inrow"><button type="button" class="btn s p" data-save="${c}">Save</button><button type="button" class="btn s" data-close="${c}">Cancel</button></span><p class="hint" data-k="err"></p></div></div>`}).join('')}
-function showGate(){const s=gateState();document.querySelectorAll('[name=work]').forEach(x=>{const lb=x.closest('label');let n=lb.querySelector('.ckn');if(!n){n=document.createElement('small');n.className='ckn';n.style.color='var(--bad)';lb.appendChild(n)}
-  const allow=!s.on||!s.g||workOk(s.g,x.value);x.disabled=!!(s.on&&s.g&&!allow);if(x.disabled)x.checked=false;lb.style.opacity=x.disabled?'.5':'';n.textContent=x.disabled?(x.value==='tc'?' (after all material is dispatched)':' (material not dispatched)'):''});
+function custVis(){const c=findCust(($('#i-cust_id')||{}).value),hide=!M.office&&!!c;['c_phone','c_cons','c_meter','discom','c_addr'].forEach(k=>{const el=$('#i-'+k),lb=el&&el.closest('label');if(lb)lb.hidden=hide})}
+function showGate(){try{custVis()}catch(e){}const s=gateState();document.querySelectorAll('[name=work]').forEach(x=>{const lb=x.closest('label');let n=lb.querySelector('.ckn');if(!n){n=document.createElement('small');n.className='ckn';n.style.color='var(--bad)';lb.appendChild(n)}
+  const allow=!s.on||!s.g||workOk(s.g,x.value);x.disabled=!!(s.on&&s.g&&!allow);if(x.disabled){if(x.checked)x.dataset.auto='1';x.checked=false}else if(x.dataset.auto){x.checked=true;delete x.dataset.auto}lb.style.opacity=x.disabled?'.5':'';n.textContent=x.disabled?(x.value==='tc'?' (after all material is dispatched)':' (material not dispatched)'):''});
  if(typeof drawSteps==='function'&&$('#steps').innerHTML)drawSteps(false);
  const el=$('#info-gate');if(!el)return;drawRecv(s);const c=gateCheck();el.hidden=!c.msg;el.textContent=c.msg;el.className='info w'+(c.ok?'':' bad');return c}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-open],[data-close],[data-save],[data-undo]');if(!t||!t.closest('#recvbox'))return;const row=t.closest('.rcv'),f=row.querySelector('.rcvf');
@@ -370,8 +375,11 @@ const cap=x=>isMod(x)?n(x.wp):n(x.kw);
 const ukey=x=>(mkey(x)+'|'+cap(x)).toLowerCase();
 const dkey=x=>mkey(x)+' ('+(isMod(x)?cap(x)+' Wp':cap(x)+' kW')+')';
 const opt=(v,l)=>`<option value="${esc(v)}" label="${esc(l)}"></option>`;
-function fillLists(){$('#techs').innerHTML=(M.techs.length?M.techs.map(t=>opt(t.name,t.team)):TECHS.map(x=>opt(x,''))).join('');$('#dl-team').innerHTML=teams().map(t=>opt(t,'')).join('');$('#dl-cust').innerHTML=M.customers.map(c=>opt(c.id,[c.name,c.phone,c.city].filter(Boolean).join(' · '))).join('');
- $('#dl-proj').innerHTML=M.projects.map(p=>{const c=M.customers.find(x=>x.id===p.cid);return opt(p.id,[p.cid,c&&c.name,p.kw&&p.kw+' kW'].filter(Boolean).join(' · '))}).join('');
+function doneProjIds(){let rs=[];try{rs=records}catch(e){}const s=new Set();try{sitesOf(rs.filter(r=>!r.sample)).forEach(x=>{if(!x.left.length&&x.last.f.proj_id)s.add(String(x.last.f.proj_id).toUpperCase())})}catch(e){}return s}
+function activeSets(){const dn=doneProjIds();const projs=M.projects.filter(p=>stIdx(p.stage)<5&&!dn.has(String(p.id).toUpperCase()));const pc=new Set(projs.map(p=>p.cid));
+ const custs=M.customers.filter(c=>String(c.status||'').toLowerCase()!=='closed'&&(pc.has(c.id)||!M.projects.some(p=>p.cid===c.id)));return{customers:custs,projects:projs.filter(p=>custs.some(c=>c.id===p.cid))}}
+function fillLists(){$('#techs').innerHTML=(M.techs.length?M.techs.map(t=>opt(t.name,t.team)):TECHS.map(x=>opt(x,''))).join('');$('#dl-team').innerHTML=teams().map(t=>opt(t,'')).join('');const ACT=activeSets();$('#dl-cust').innerHTML=ACT.customers.map(c=>opt(c.id,[c.name,c.phone,c.city].filter(Boolean).join(' · '))).join('');
+ $('#dl-proj').innerHTML=ACT.projects.map(p=>{const c=M.customers.find(x=>x.id===p.cid);return opt(p.id,[p.cid,c&&c.name,p.kw&&p.kw+' kW'].filter(Boolean).join(' · '))}).join('');
  $('#dl-mod').innerHTML=M.modules.map(m=>opt(dkey(m),`${m.wp} Wp · Voc ${m.voc} V · Isc ${m.isc} A`)).join('');
  $('#dl-inv').innerHTML=M.inverters.map(v=>opt(dkey(v),`${v.kw} kW · Max DC ${v.maxdc} V`)).join('')}
 function saveM(){M.updated=Date.now();ls.set('sr_master',M);fillLists();drawMaster()}
@@ -481,7 +489,7 @@ const IDB={db:null,
  all(){return new Promise(res=>{if(!this.db)return res(ls.get('sr_recs',[]));try{const q=this.db.transaction('rec').objectStore('rec').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
  put(r){return new Promise(res=>{if(!this.db){const x=ls.get('sr_recs',[]).filter(y=>y.id!==r.id);x.push(r);ls.set('sr_recs',x);return res()}try{const t=this.db.transaction('rec','readwrite');t.objectStore('rec').put(r);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})},
  del(id){return new Promise(res=>{if(!this.db){ls.set('sr_recs',ls.get('sr_recs',[]).filter(y=>y.id!==id));return res()}try{const t=this.db.transaction('rec','readwrite');t.objectStore('rec').delete(id);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})}};
-async function reload(){records=(await IDB.all()).sort((x,y)=>y.created-x.created);setSync();drawOffice()}
+async function reload(){records=(await IDB.all()).sort((x,y)=>y.created-x.created);setSync();drawOffice();try{fillLists()}catch(e){}}
 const pending=()=>records.filter(r=>!r.sent&&!r.sample);
 function setSync(){const p=pending().length,el=$('#sync');el.className='pill'+(p?' on':'');el.textContent=p?`${p} report${p>1?'s':''} to send to office`:'Offline app ✓'}
 async function saveFile(name,text,type){const blob=new Blob([text],{type});
@@ -509,7 +517,7 @@ async function importFiles(FILES){let add=0,skip=0;const msgs=[],have=new Set(re
   if(/\.xlsx?$/i.test(file.name)){msgs.push(await importXlsx(file));mch=true;continue}
   if(/\.csv$/i.test(file.name)||!/^\s*[\[{]/.test(text)){msgs.push(await importCSV(text));mch=true;continue}
   const j=JSON.parse(text);
-  if(j.app==='solar-team-master'){const a=mergeCust(j.customers,j.projects,'Team master'),b=mergeLib(j.modules,j.inverters);mergeTechs(j.techs);if(Array.isArray(j.sites))M.sites=j.sites;if(j.gates&&typeof j.gates==='object')M.gates=j.gates;if(typeof j.gateOn==='boolean')M.gateOn=j.gateOn;if(typeof j.recvOn==='boolean')M.recvOn=j.recvOn;msgs.push(`Team master: ${M.customers.length} customers, ${M.modules.length} modules, ${M.inverters.length} inverters (${a+b} new)`);mch=true;continue}
+  if(j.app==='solar-team-master'){if(!M.office){M.customers=[];M.projects=[];M.techs=(M.techs||[]).map(slimTech)}const a=mergeCust(M.office?j.customers:(j.customers||[]).filter(c=>c&&c.id).map(slimCust),j.projects,'Team master'),b=mergeLib(j.modules,j.inverters);mergeTechs(M.office?j.techs:(j.techs||[]).filter(t=>t&&t.name).map(slimTech));if(Array.isArray(j.sites))M.sites=j.sites;if(j.gates&&typeof j.gates==='object')M.gates=j.gates;if(typeof j.gateOn==='boolean')M.gateOn=j.gateOn;if(typeof j.recvOn==='boolean')M.recvOn=j.recvOn;msgs.push(`Team master: ${M.customers.length} customers, ${M.modules.length} modules, ${M.inverters.length} inverters (${a+b} new)`);mch=true;continue}
   if(Array.isArray(j.customers)){const a=mergeCust(j.customers,j.projects,'Customer Master');msgs.push(`Customer Master: ${a} new, total ${M.customers.length} customers, ${M.projects.length} projects`);mch=true;continue}
   for(const r of (Array.isArray(j.records)?j.records:[])){
   if(!r||typeof r.id!=='string'||typeof r.f!=='object'||!r.f){skip++;continue}if(have.has(r.id)){skip++;continue}
@@ -582,6 +590,29 @@ function csv(){const keys=['cust_id','proj_id','i_date','tech','team','work',...
  return '﻿'+[head.map(q).join(','),...records.map(r=>[...keys.map(k=>k==='tech'?r.tech:k==='team'?teamOf(r):k==='work'?worksOf(r).map(wName).join('; '):disp(k,r.f[k])),kwOf(r).toFixed(2),(r.strs||[]).map((s,i)=>`S${i+1}: ${s.n}/${s.voc}V/${s.isc}A`).join('; '),(r.alerts||[]).join('; '),r.id,r.dev||'',(r.recv||[]).map(x=>((DCATS.find(d=>d[0]===x.cat)||[0,x.cat])[1])+': '+[x.src,x.ref,x.by].filter(Boolean).join(' / ')).join('; ')].map(q).join(','))].join('\r\n')}
 $('#csv').onclick=async()=>{await saveFile(`solar-installations-${today()}.csv`,csv(),'text/csv');$('#csvmsg').textContent='CSV file ready; open it in Excel.'};
 
+function irOfSite(s,pm,iv,ser){const v=s.v,L=k=>{const r=[...v].reverse().find(x=>x.f[k]!==undefined&&String(x.f[k]).trim()!=='');return r?String(r.f[k]).trim():''},sum=k=>v.reduce((t,r)=>t+n(r.f[k]),0);
+ const tcv=[...v].reverse().find(r=>worksOf(r).includes('tc')),st=tcv&&Array.isArray(tcv.strs)?tcv.strs.filter(x=>x&&(x.voc||x.n)):[],o={};
+ if(!s.left.length&&tcv)o.comm=tcv.f.i_date||'';o.kwp=s.kw?String(+s.kw.toFixed(2)):'';if(L('inv_kw'))o.acKw=L('inv_kw');
+ const str=[L('struct'),disp('struct_src',L('struct_src')),L('struct_kg')?L('struct_kg')+' kg':''].filter(Boolean).join(', ');if(str)o.struct=str;
+ if(pm){o.pMake=[pm.f.p_make,pm.f.p_model].filter(Boolean).join(' ');if(n(pm.f.p_watt))o.pWp=String(n(pm.f.p_watt));const q=sum('p_qty');if(q)o.pNos=String(q)}
+ if(ser.length)o.pSerials=ser.join('\n');if(st.length){o.strings=String(st.length);if(n(st[0].n))o.perStr=String(n(st[0].n));st.slice(0,8).forEach((x,i)=>{if(x.voc)o['s'+(i+1)+'voc']=String(x.voc);if(x.isc)o['s'+(i+1)+'isc']=String(x.isc)})}
+ if(iv){o.iMake=[iv.f.inv_make,iv.f.inv_model].filter(Boolean).join(' ');if(iv.f.inv_serial)o.iSerial=iv.f.inv_serial}
+ if(sum('dc_cable'))o.dcCable=sum('dc_cable')+' m';if(sum('ac_cable'))o.acCable=sum('ac_cable')+' m';if(sum('dcdb'))o.dcdb='Yes';if(sum('acdb'))o.acdb='Yes';if(sum('la'))o.la='Yes';if(sum('earth_kit'))o.pits=String(sum('earth_kit'));
+ [['e_dc','erDC'],['e_ac','erAC'],['e_la','erLA'],['ir','insul'],['acv','vac'],['gen_kwh','invKwh']].forEach(([a,b])=>{if(L(a))o[b]=L(a)});
+ if(s.teams.length)o.team=s.teams.join(', ');if(tcv&&tcv.tech)o.leader=tcv.tech;
+ const EW={st:'Structure',pm:'Panel mounting',dc:'DC wiring & inverter/AC',ea:'Earthing & LA',tc:'Testing & commissioning'},pend=[s.left.length?'Pending: '+s.left.map(w=>EW[w]||w).join(', '):'',s.fab&&s.fab.s!=='done'?'Structure fabrication: '+disp('fab_status',s.fab.s)+(s.fab.note?' ('+s.fab.note+')':''):''].filter(Boolean).join('\n');if(pend)o.pending=pend;
+ const rem=v.map(r=>r.f.remarks).filter(Boolean).join('\n');if(rem)o.custRemarks=rem;return o}
+$('#stexp').onclick=async()=>{const EW={st:'Structure',pm:'Panel mounting',dc:'DC wiring & inverter/AC',ea:'Earthing & LA',tc:'Testing & commissioning'};
+ const list=sitesOf(records.filter(r=>!r.sample&&r.f&&r.f.proj_id)).map(s=>{const v=s.v,last=(k)=>[...v].reverse().find(r=>r.f[k]),pm=last('p_make'),iv=last('inv_make');
+  const ser=v.flatMap(r=>String(r.f.p_serial||'').split(/\n/).map(x=>x.trim()).filter(Boolean));
+  return {projectId:String(s.last.f.proj_id).trim(),customerId:String(s.last.f.cust_id||'').trim(),customerName:s.last.f.c_name||'',status:s.left.length?'in-progress':'complete',
+   suggestedStage:s.left.length?'Installation':'Inspection & net metering',stagesDone:s.done.map(w=>EW[w]||w),stagesLeft:s.left.map(w=>EW[w]||w),
+   fabrication:s.fab?disp('fab_status',s.fab.s):'',kwp:+s.kw.toFixed(2),
+   panels:pm?{make:pm.f.p_make||'',model:pm.f.p_model||'',wp:n(pm.f.p_watt),qty:v.reduce((t,r)=>t+n(r.f.p_qty),0),serials:ser}:null,
+   inverter:iv?{make:iv.f.inv_make||'',model:iv.f.inv_model||'',kw:n(iv.f.inv_kw),serial:iv.f.inv_serial||''}:null,
+   firstVisit:v[0].f.i_date||'',lastVisit:s.date||'',visits:v.length,teams:s.teams,technicians:[...new Set(v.map(r=>r.tech).filter(Boolean))],warnings:s.alerts,ir:irOfSite(s,pm,iv,ser)}});
+ const m=$('#csvmsg');if(!list.length){m.textContent='No installation reports with a Project ID yet.';return}
+ const r=await saveFile(`installation-status-${today()}.json`,JSON.stringify({app:'solar-installation-status',v:1,exported:new Date().toISOString(),projects:list},null,1),'application/json');if(r!=='cancel')m.textContent=`Installation status file ready for ${list.length} project(s) — import it in Customer Master Database → Data exchange → Import installation status.`};
 $('#scsv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Customer ID','Project ID','Customer','Installation Date','Technician','Team','Item','Make','Model','Serial No','Report ID']];
  records.filter(r=>!r.sample).forEach(r=>{const b=[r.f.cust_id,r.f.proj_id,r.f.c_name,r.f.i_date,r.tech,teamOf(r)];String(r.f.p_serial||'').split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(s=>rows.push([...b,'Module',r.f.p_make,r.f.p_model,s,r.id]));if(r.f.inv_serial)rows.push([...b,'Inverter',r.f.inv_make,r.f.inv_model,r.f.inv_serial,r.id])});
  await saveFile(`solar-serial-numbers-${today()}.csv`,'﻿'+rows.map(x=>x.map(q).join(',')).join('\r\n'),'text/csv');$('#csvmsg').textContent=`${rows.length-1} serial numbers exported to CSV.`};
@@ -623,14 +654,14 @@ $('#maddv').onclick=()=>addLib('v',['make','model','kw','maxdc']);
 $('#mcan').onclick=()=>{setEdit('m',-1);libMsg('')};$('#vcan').onclick=()=>{setEdit('v',-1);libMsg('')};
 $('#mbox').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if(ed){setEdit(ed.dataset.ed,+ed.dataset.i);return}
  const b=e.target.closest('[data-del]');if(!b)return;const t=b.dataset.del,list=t==='m'?M.modules:M.inverters,i=+b.dataset.i;if(!confirm('Remove from library: '+dkey(list[i])+'?'))return;list.splice(i,1);if(ED[t]===i)setEdit(t,-1);else if(ED[t]>i)ED[t]--;saveM()});
-$('#mexp').onclick=async()=>{const r=await saveFile(`solar-team-master-${today()}.json`,JSON.stringify({app:'solar-team-master',v:1,exported:Date.now(),customers:M.customers,projects:M.projects,modules:M.modules,inverters:M.inverters,techs:M.techs,sites:sitesOf(records.filter(r=>!r.sample)).map(s=>({k:s.k,done:siteDone(s),fab:s.fab})),gates:M.gates,gateOn:gateOn(),recvOn:recvOn()}),'application/json');if(r!=='cancel')$('#csvmsg').textContent='Team master file ready — technicians should "Import" it in their app.'};
+$('#mexp').onclick=async()=>{M.office=true;saveM();const act=activeSets();const r=await saveFile(`solar-team-master-${today()}.json`,JSON.stringify({app:'solar-team-master',v:2,exported:Date.now(),customers:act.customers.map(slimCust),projects:act.projects.map(p=>({id:p.id,cid:p.cid,kw:p.kw||'',stage:p.stage||''})),modules:M.modules,inverters:M.inverters,techs:(M.techs||[]).map(slimTech),sites:sitesOf(records.filter(r=>!r.sample)).filter(s=>act.projects.some(p=>String(p.id).toUpperCase()===s.k)||act.customers.some(c=>String(c.id).toUpperCase()===s.k)).map(s=>({k:s.k,done:siteDone(s),fab:s.fab})),gates:Object.fromEntries(Object.entries(M.gates||{}).filter(([k])=>act.projects.some(p=>String(p.id).toUpperCase()===String(k).toUpperCase()))),gateOn:gateOn(),recvOn:recvOn()}),'application/json');if(r!=='cancel')$('#csvmsg').textContent=`Team master file ready (${act.customers.length} active customers, ${act.projects.length} projects; completed customers left out) — technicians should "Import" it in their app.`};
 $('#mtpl').onclick=()=>saveFile('module-inverter-library-template.csv','﻿Item,Make,Model,Wp,Type,Voc,Isc,Vmp,Imp,kW,Max DC V,MPPT\r\nModule,ABC Solar,ABC-550-TOPCon,550,TOPCon,49.6,14.1,41.6,13.2,,,\r\nInverter,XYZ Power,XYZ-5K,,,,,,,5,600,90-550\r\n','text/csv');
 
 /* ---------- import helpers ---------- */
 function csvArr(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','||ch==';'||ch=='\t'){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))R.push(r);r=[]}else c+=ch}if(c||r.length){r.push(c);if(r.some(x=>x.trim()))R.push(r)}return R}
 function csvObjs(t){const a=csvArr(t.replace(/^﻿/,''));const hi=a.findIndex(r=>r.filter(v=>v.trim()).length>=2);if(hi<0)return[];const H=a[hi].map(v=>v.trim());return a.slice(hi+1).map(r=>Object.fromEntries(H.map((k,i)=>[k,String(r[i]??'').trim()])))}
 const pk=(o,re)=>{const k=Object.keys(o).find(k=>re.test(k));return k===undefined?'':o[k]};
-function mergeCust(cs,ps,from){let a=0;const map=new Map(M.customers.map(c=>[c.id,c]));(cs||[]).forEach(c=>{if(c&&c.id&&(c.name||c.phone)){if(!map.has(c.id))a++;map.set(String(c.id),{id:String(c.id),name:c.name||'',phone:c.phone||'',addr:c.addr||'',city:c.city||'',state:c.state||'',pin:c.pin||'',consumer:c.consumer||'',meter:c.meter||'',discom:c.discom||'',kw:c.kw||'',status:c.status||''})}});
+function mergeCust(cs,ps,from){let a=0;const map=new Map(M.customers.map(c=>[c.id,c]));(cs||[]).forEach(c=>{if(c&&c.id&&(c.name||c.phone||c.kw)){if(!map.has(c.id))a++;map.set(String(c.id),{id:String(c.id),name:c.name||'',phone:c.phone||'',addr:c.addr||'',city:c.city||'',state:c.state||'',pin:c.pin||'',consumer:c.consumer||'',meter:c.meter||'',discom:c.discom||'',kw:c.kw||'',status:c.status||''})}});
  M.customers=[...map.values()].sort((x,y)=>String(x.id).localeCompare(String(y.id)));
  if(ps){const pm=new Map(M.projects.map(p=>[p.id,p]));ps.forEach(p=>{if(p&&p.id&&p.cid)pm.set(String(p.id),{id:String(p.id),cid:String(p.cid),kw:p.kw||'',stage:p.stage||''})});M.projects=[...pm.values()].sort((x,y)=>String(x.id).localeCompare(String(y.id)))}
  if(from)M.custFrom=from;return a}
