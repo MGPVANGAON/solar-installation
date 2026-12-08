@@ -358,7 +358,7 @@ function drawRecv(s){let box=$('#recvbox');if(!box){$('#info-gate').insertAdjace
   <div class="rcvf" hidden><label class="f">सामान कहाँ से लिया<select data-k="src">${['गोदाम से ख़ुद लिया','सप्लायर से सीधे','दूसरी साइट से','अन्य'].map(o=>`<option>${o}</option>`).join('')}</select></label><label class="f">चालान / बिल नंबर <b>*</b><input data-k="ref"></label>
   <label class="btn s" style="display:inline-flex;align-items:center">📷 चालान की फ़ोटो *<input type="file" data-k="photo" accept="image/*" capture="environment" hidden></label><img data-k="prev" alt="" hidden style="max-width:120px;border-radius:8px;display:block;margin:6px 0">
   <span class="inrow"><button type="button" class="btn s p" data-save="${c}">सेव करें</button><button type="button" class="btn s" data-close="${c}">रद्द</button></span><p class="hint" data-k="err"></p></div></div>`}).join('')}
-function custVis(){const c=findCust(($('#i-cust_id')||{}).value),hide=!M.office&&!!c;['c_phone','c_cons','c_meter','discom','c_addr'].forEach(k=>{const el=$('#i-'+k),lb=el&&el.closest('label');if(lb)lb.hidden=hide})}
+function custVis(){const v=String(($('#i-cust_id')||{}).value||'').trim(),hide=!M.office&&(!v||!!findCust(v));['c_phone','c_cons','c_meter','discom','c_addr'].forEach(k=>{const el=$('#i-'+k),lb=el&&el.closest('label');if(lb)lb.hidden=hide})}
 function showGate(){try{custVis()}catch(e){}const s=gateState();document.querySelectorAll('[name=work]').forEach(x=>{const lb=x.closest('label');let n=lb.querySelector('.ckn');if(!n){n=document.createElement('small');n.className='ckn';n.style.color='var(--bad)';lb.appendChild(n)}
   const allow=!s.on||!s.g||workOk(s.g,x.value);x.disabled=!!(s.on&&s.g&&!allow);if(x.disabled){if(x.checked)x.dataset.auto='1';x.checked=false}else if(x.dataset.auto){x.checked=true;delete x.dataset.auto}lb.style.opacity=x.disabled?'.5':'';n.textContent=x.disabled?(x.value==='tc'?' (पूरा मटेरियल डिस्पैच होने पर)':' (मटेरियल डिस्पैच नहीं)'):''});
  if(typeof drawSteps==='function'&&$('#steps').innerHTML)drawSteps(false);
@@ -710,6 +710,7 @@ IDB.open().then(reload).then(async()=>{const u=new URL(location.href);if(!u.sear
   const fm=$('#fieldmsg');if(!fs.length){if(fm){fm.textContent='Share से कोई फ़ाइल नहीं मिली — दोबारा Share करें या "ऑफिस से आई फ़ाइल डालें" दबाएँ';fm.hidden=false}return}const out=await importFiles(fs);if(fm){fm.textContent='WhatsApp से आई फ़ाइल ऐप में डाली गई: '+out;fm.hidden=false}tab(false)}catch(e){}});drawMaster();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if(/^https?:$/.test(location.protocol)){const lg=$('#lang');if(lg)lg.hidden=false;if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}}
+try{custVis();document.addEventListener('input',e=>{if(e.target&&e.target.id==='i-cust_id')custVis()});document.addEventListener('click',()=>setTimeout(()=>{try{custVis()}catch(_){}},0))}catch(e){}
 }
 </script>
 </body>
