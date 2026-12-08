@@ -79,6 +79,7 @@ label.f b{color:var(--bad)}
 .btn.s{min-height:40px;padding:0 14px;font-size:14px}
 </style>
 <main id="v-field" class="wrap">
+  <div class="qbar"><button type="button" class="btn" id="qimp">📥 Add file from office</button><p class="hint" style="margin:6px 0 0">In WhatsApp, press and hold the file → Share → choose the <b>Installation</b> icon. The file goes into the app by itself.</p><div class="calc" id="fieldmsg" hidden style="margin-top:8px"></div></div>
   <div class="steps" id="steps"></div>
   <form id="frm" novalidate>
     <section class="card" data-step="site">
@@ -156,6 +157,7 @@ label.f b{color:var(--bad)}
 @media(max-width:520px){.works{grid-template-columns:minmax(0,1fr)}}
 .tag.wn{background:var(--warnBg);color:var(--ink)}.reg td.num{white-space:nowrap}
 .stg{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:4px 8px;font-size:15px;margin:4px 0}.stg b{font-size:16px}
+.qbar{border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}.qbar .btn{width:100%}
 .alert{padding:10px 12px;border-radius:10px;background:var(--badBg);color:var(--bad);font-size:14px;margin:6px 0}
 .okmsg{text-align:center;padding:40px 10px}.okmsg h2{font-size:28px;margin:10px 0 4px}
 </style>
@@ -502,8 +504,8 @@ async function submit(){const f=data();if(!gateCheck().ok){step=0;drawSteps();sh
 $('#sync').onclick=()=>tab(true);
 $('#exp').onclick=async()=>{const l=pending();if(await exportRecs(l,'report')){for(const r of l){r.sent=true;r.sentAt=Date.now();await IDB.put(r)}await reload()}};
 $('#bak').onclick=()=>exportRecs(records.filter(r=>!r.sample),'backup');
-$('#imp').onchange=async e=>{let add=0,skip=0;const msgs=[],have=new Set(records.map(r=>r.id));let mch=false;
- for(const file of e.target.files){try{const text=await file.text();
+async function importFiles(FILES){let add=0,skip=0;const msgs=[],have=new Set(records.map(r=>r.id));let mch=false;
+ for(const file of FILES){try{const text=await file.text();
   if(/\.xlsx?$/i.test(file.name)){msgs.push(await importXlsx(file));mch=true;continue}
   if(/\.csv$/i.test(file.name)||!/^\s*[\[{]/.test(text)){msgs.push(await importCSV(text));mch=true;continue}
   const j=JSON.parse(text);
@@ -512,7 +514,8 @@ $('#imp').onchange=async e=>{let add=0,skip=0;const msgs=[],have=new Set(records
   for(const r of (Array.isArray(j.records)?j.records:[])){
   if(!r||typeof r.id!=='string'||typeof r.f!=='object'||!r.f){skip++;continue}if(have.has(r.id)){skip++;continue}
   r.sent=true;r.imported=Date.now();delete r.sample;await IDB.put(r);have.add(r.id);add++;if(Array.isArray(r.recv)&&r.recv.length&&r.f.proj_id){M.gates=M.gates||{};const gid=gateOf(r.f.proj_id).id,gg=M.gates[gid]=M.gates[gid]||{};r.recv.forEach(x=>{if(x&&x.cat)gg['r_'+x.cat]={by:x.by||r.tech,team:teamOf(r),date:x.date||r.f.i_date,src:x.src||'',ref:x.ref||'',rid:r.id}});mch=true}}}catch(err){skip++}}
- e.target.value='';if(mch)saveM();await reload();if(add||!msgs.length)msgs.unshift(`${add} new report(s) imported`+(skip?`, ${skip} skipped (already present or invalid)`:''));$('#csvmsg').textContent=msgs.join(' • ')+'.'};
+ if(mch)saveM();await reload();if(add||!msgs.length)msgs.unshift(`${add} new report(s) imported`+(skip?`, ${skip} skipped (already present or invalid)`:''));const out=msgs.join(' • ')+'.';$('#csvmsg').textContent=out;const fm=$('#fieldmsg');if(fm){fm.textContent=out;fm.hidden=false}return out}
+$('#imp').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await importFiles(fs)};
 
 /* ---------- office ---------- */
 const kwOf=r=>n(r.f.p_watt)*n(r.f.p_qty)/1000||(worksOf(r).includes('pm')?n(r.f.sys_kw):0);
@@ -546,7 +549,7 @@ function drawOffice(){{const s=$('#tf'),cur=s.value,ts=teams();s.innerHTML='<opt
  $('#matsum').innerHTML=M.map(([k,l,u])=>`<tr><td>${l}</td><td class="num">${all.reduce((s,r)=>s+n(r.f[k]),0).toLocaleString('en-IN')} ${u}</td></tr>`).join('');
  $('#rows').innerHTML=list.length?list.map(s=>{const r=s.last;return `<tr><td class="num">${esc(s.date)}${s.v.length>1?`<br><span class="small">${s.v.length} visits</span>`:''}</td><td class="num">${esc(r.f.cust_id||'–')}${r.f.proj_id?`<br><span class="small">${esc(r.f.proj_id)}</span>`:''}</td><td><b>${esc(r.f.c_name)}</b><br><span class="small">${esc(r.f.c_addr)}</span>${r.sample?' <span class="small">(sample)</span>':''}</td><td>${esc([...new Set(s.v.map(x=>x.tech))].join(', '))}${s.teams.length?`<br><span class="small">${esc(s.teams.join(', '))}</span>`:''}</td><td class="r num">${s.kw.toFixed(2)}</td><td>${s.left.length?`<span class="tag wn">In progress ${s.done.length}/${ALLW.length}</span>`:'<span class="tag ok">Complete</span>'}${s.fab&&s.fab.s!=='done'?`<br><span class="small">Structure fabrication: ${esc(disp('fab_status',s.fab.s))}</span>`:''}</td><td>${s.alerts?`<span class="tag bad">${s.alerts} warning(s)</span>`:'<span class="tag ok">OK</span>'}</td><td class="r"><button class="btn s" data-site="${esc(s.k)}">View</button></td></tr>`}).join(''):`<tr><td colspan="8" class="empty">${all.length?'No entries match the search':'No reports yet. Fill the field form or import a file sent by a technician.<br><button class="btn s" id="demo" style="margin-top:10px">View sample data</button>'}</td></tr>`;
  const d=$('#demo');if(d)d.onclick=()=>{records=DEMO.map(x=>({...x}));drawOffice()}}
-$('#q').oninput=drawOffice;$('#tf').onchange=drawOffice;
+$('#q').oninput=drawOffice;$('#qimp').onclick=()=>$('#imp').click();$('#tf').onchange=drawOffice;
 $('#rows').onclick=e=>{const b=e.target.closest('[data-site]');if(b)siteDetail(b.dataset.site)};
 function siteDetail(k){const s=sitesOf(records).find(x=>x.k===k);if(!s)return;const r=s.last,dn=new Map(siteDone(s).map(d=>[d.w,d.by]));
  const MK=['p_qty','dc_cable','ac_cable','earth_cable','struct_kg','earth_kit','la','acdb','dcdb','mc4','conduit'];
@@ -671,7 +674,9 @@ $('#tb-field').onclick=()=>tab(false);$('#tb-office').onclick=()=>tab(true);
 addEventListener('hashchange',()=>tab(location.hash==='#office'));
 
 drawSteps();tab(location.hash==='#office');
-IDB.open().then(reload);drawMaster();
+IDB.open().then(reload).then(async()=>{const u=new URL(location.href);if(!u.searchParams.has('share'))return;try{history.replaceState(null,'',u.pathname+'#field')}catch(e){}
+ try{const c=await caches.open('si-share'),ks=await c.keys(),fs=[];for(const k of ks){const r=await c.match(k);const b=await r.blob();fs.push(new File([b],decodeURIComponent(r.headers.get('x-name')||'shared.json'),{type:b.type}));await c.delete(k)}
+  const fm=$('#fieldmsg');if(!fs.length){if(fm){fm.textContent='No shared file found — share again or press "Add file from office"';fm.hidden=false}return}const out=await importFiles(fs);if(fm){fm.textContent='File from WhatsApp added to the app: '+out;fm.hidden=false}tab(false)}catch(e){}});drawMaster();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if(/^https?:$/.test(location.protocol)){const lg=$('#lang');if(lg)lg.hidden=false;if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}}
 }
