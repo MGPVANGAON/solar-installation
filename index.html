@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1747c4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>सोलर इंस्टॉलेशन रिपोर्ट</title>
+<style>
+/* VOICE: practical, calm, a tool used on a hot roof with one hand
+   IDEA: a printed commissioning job card turned into a phone app
+   PICTURE: the working form itself, step bar on top; office side is a ruled register
+   COLOUR and TYPE: white ground, solar-cell blue lead, sun yellow accent, Hind + Figtree numbers
+   LAYOUT: one calm column for the field form, wide register for the office */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1420);--panel:light-dark(#f3f5fa,#182033);--ink:light-dark(#111827,#e8ecf5);--mut:light-dark(#5b6476,#9aa5bb);--line:light-dark(#dde2ec,#2a3550);--blue:light-dark(#1747c4,#6f96ff);--blueBg:light-dark(#e8eefc,#1c2a52);--sun:#f6b800;--ok:light-dark(#0b7a43,#4fd18b);--okBg:light-dark(#e3f5ea,#123222);--bad:light-dark(#b42318,#ff8a80);--badBg:light-dark(#fdeceb,#3a1a1a);--warnBg:light-dark(#fff5d6,#3a3010)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Hind,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:14px max(4vw,16px) 0;position:sticky;top:0;z-index:5}
+.top .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:auto}
+.logo{width:34px;height:34px;flex:none}
+.top h1{font:700 19px/1.2 Hind,sans-serif;margin:0;flex:1}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.16);white-space:nowrap}
+.pill.on{background:var(--sun);color:#111}
+.tabs{display:flex;gap:4px;max-width:1240px;margin:10px auto 0}
+.tabs button{flex:1;max-width:240px;border:0;background:transparent;color:#dfe7ff;padding:10px 12px;font-weight:600;border-radius:10px 10px 0 0;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header class="top">
+  <div class="row">
+    <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><circle cx="25" cy="8" r="5" fill="#f6b800"/><path d="M3 30 9 14h20l-6 16Z" fill="#0d2f8a" stroke="#fff" stroke-width="1.4"/><path d="M8.6 22h17.8M6 26.5h18M15 14l-3 16M22 14l-3 16" stroke="#fff" stroke-width="1"/></svg>
+    <h1>सोलर इंस्टॉलेशन रिपोर्ट</h1>
+    <a class="pill" id="lang" href="en.html" hidden style="color:#fff;text-decoration:none;min-height:32px;display:inline-flex;align-items:center">English</a><button class="pill" id="sync" type="button" style="border:0;color:inherit;cursor:pointer;min-height:32px">ऑफ़लाइन ऐप</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tb-field" aria-selected="true">फ़ील्ड फ़ॉर्म</button>
+    <button role="tab" id="tb-office" aria-selected="false">ऑफिस डैशबोर्ड</button>
+  </nav>
+</header>
+
+<style>
+.wrap{max-width:680px;margin:auto;padding:18px max(4vw,14px) 120px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.steps button{border:0;background:none;padding:0;cursor:pointer;text-align:start;min-height:44px}
+.steps i{display:block;height:6px;border-radius:9px;background:var(--line)}
+.steps .done i{background:var(--blue)}.steps .cur i{background:var(--sun)}
+.steps span{font-size:13px;color:var(--mut);display:block;margin-top:4px;line-height:1.2}
+.steps .cur span{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border-radius:14px;padding:16px;margin:14px 0}
+.card h2{font-size:20px;margin:0 0 2px}.card .sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g .w{grid-column:1/-1}
+@media(max-width:520px){.g{grid-template-columns:minmax(0,1fr)}}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+label.f b{color:var(--bad)}
+.f input,.f select,.f textarea{font-size:16px;font-weight:400;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.f textarea{min-height:76px;resize:vertical}
+.f .err{border-color:var(--bad);background:var(--badBg)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.calc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--blueBg);font-size:15px}
+.calc.warn{background:var(--warnBg)}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(4vw,14px);display:flex;gap:10px;justify-content:center;z-index:4}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff;flex:1;max-width:420px}
+.btn.s{min-height:40px;padding:0 14px;font-size:14px}
+</style>
+<main id="v-field" class="wrap">
+  <div class="steps" id="steps"></div>
+  <form id="frm" novalidate>
+    <section class="card" data-step="site">
+      <h2>साइट व कस्टमर</h2><p class="sub">तारांकित (<b style="color:var(--bad)">*</b>) फ़ील्ड ज़रूरी हैं। नीचे जो काम टिक करेंगे, आगे सिर्फ़ उसी के स्टेप खुलेंगे।</p>
+      <div class="g" id="s0"></div>
+    </section>
+    <section class="card" data-step="st" hidden>
+      <h2>स्ट्रक्चर</h2><p class="sub">स्ट्रक्चर का प्रकार, वज़न और फैब्रिकेशन की स्थिति</p>
+      <div class="g" id="sst"></div>
+    </section>
+    <section class="card" data-step="pm" hidden>
+      <h2>पैनल माउंटिंग</h2><p class="sub">आज जितने पैनल लगे, वही भरें</p>
+      <div class="g" id="spm"></div>
+      <div class="calc" id="kwcalc" style="margin-top:12px"></div>
+    </section>
+    <section class="card" data-step="dc" hidden>
+      <h2>DC वायरिंग व इन्वर्टर/AC</h2><p class="sub">इन्वर्टर, केबल, ACDB/DCDB और नेट मीटर</p>
+      <div class="g" id="sdc"></div>
+    </section>
+    <section class="card" data-step="ea" hidden>
+      <h2>अर्थिंग व LA</h2><p class="sub">अर्थिंग, लाइटनिंग अरेस्टर और अर्थ पिट रेज़िस्टेंस</p>
+      <div class="g" id="sea"></div>
+    </section>
+    <section class="card" data-step="tc" hidden>
+      <h2>टेस्टिंग व कमीशनिंग</h2><p class="sub">पैनल डेटाशीट से STC मान भरें, फिर हर स्ट्रिंग की रीडिंग</p>
+      <div class="g" id="s2a"></div>
+      <h3 style="margin:18px 0 6px;font-size:17px">स्ट्रिंग रीडिंग</h3>
+      <div id="strs"></div>
+      <button type="button" class="btn s" id="addStr" style="margin-top:8px">+ स्ट्रिंग जोड़ें</button>
+      <p class="hint">धूप और गर्मी से असली Voc, STC से 5–20% कम आता है, इसलिए अपेक्षित मान के 80% से 105% तक ठीक माना गया है। Isc पैनल के Isc से 10% से ज़्यादा नहीं होना चाहिए।</p>
+      <div class="g" id="s2b" style="margin-top:16px"></div>
+    </section>
+    <section class="card" data-step="fin" hidden>
+      <h2>फ़ोटो, टिप्पणी व सबमिट</h2><p class="sub">आज के काम की फ़ोटो लें</p>
+      <label class="btn" style="display:inline-flex;align-items:center;gap:8px">📷 फ़ोटो लें / चुनें
+        <input type="file" id="pic" accept="image/*" capture="environment" multiple hidden></label>
+      <div id="pics" class="pics"></div>
+      <div class="g" id="s3" style="margin-top:16px"></div>
+      <div id="signwrap"><h3 style="margin:18px 0 6px;font-size:17px">कस्टमर सिग्नेचर <b style="color:var(--bad)">*</b></h3>
+      <canvas id="sig" class="sig" aria-label="सिग्नेचर बॉक्स"></canvas>
+      <button type="button" class="btn s" id="sigClr">मिटाएँ</button></div>
+      <p class="hint" id="signote" hidden style="margin:10px 0 0">सिग्नेचर सिर्फ़ "टेस्टिंग व कमीशनिंग" वाली विज़िट में ज़रूरी है।</p>
+      <div id="review" style="margin-top:16px"></div>
+    </section>
+  </form>
+  <div id="done" hidden></div>
+</main>
+<style>
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.pics figure{margin:0;position:relative}.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.pics button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.sig{width:100%;height:170px;background:#fff;border:1.5px dashed var(--line);border-radius:12px;touch-action:none;display:block;margin-bottom:8px}
+.st{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) 40px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.st .no{font:800 18px Figtree,sans-serif;color:var(--blue);padding-bottom:10px}
+.st .f input{min-height:44px}
+.st .x{width:40px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-size:20px;cursor:pointer}
+.chk{grid-column:2/-1;font-size:13px;padding:6px 10px;border-radius:8px}
+.chk.ok{background:var(--okBg);color:var(--ok)}.chk.bad{background:var(--badBg);color:var(--bad)}.chk.na{color:var(--mut);padding-left:0}
+@media(max-width:480px){.st{grid-template-columns:2em minmax(0,1fr) minmax(0,1fr) 36px}.st .f:nth-of-type(1){grid-column:2/-2}.st .x{grid-row:1;grid-column:4}}
+.info{padding:10px 12px;border-radius:10px;background:var(--okBg);color:var(--ok);font-size:14px}
+.info.no{background:var(--warnBg);color:var(--ink)}
+.inrow{display:flex;gap:8px}.inrow input{flex:1}
+.sbtn{flex:none;min-width:48px;min-height:46px;border-radius:10px;border:1.5px solid var(--blue);background:var(--blueBg);color:var(--blue);font-weight:600;cursor:pointer;padding:0 12px}
+.scan{position:fixed;inset:0;background:#000;color:#fff;z-index:30;display:flex;flex-direction:column;padding:14px}
+.scan video{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:12px;background:#111}
+.scan .sbox{position:relative;flex:1;min-height:0;display:flex}
+.scan .sline{position:absolute;left:12%;right:12%;top:50%;height:2px;background:var(--sun);box-shadow:0 0 12px var(--sun)}
+.scan p{margin:10px 0;font-size:16px;text-align:center;min-height:1.5em}
+.scan .srow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.scan .btn{background:#222;color:#fff;border-color:#444}.scan .btn.p{background:var(--sun);color:#111;border-color:var(--sun)}
+.works{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
+.works legend{font-weight:600;font-size:14px;padding:0 4px}.ck{display:flex;gap:10px;align-items:center;min-height:42px;font-size:15px;font-weight:400;cursor:pointer}.ck input{width:22px;height:22px;flex:none;accent-color:var(--blue)}
+@media(max-width:520px){.works{grid-template-columns:minmax(0,1fr)}}
+.tag.wn{background:var(--warnBg);color:var(--ink)}.reg td.num{white-space:nowrap}
+.stg{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:4px 8px;font-size:15px;margin:4px 0}.stg b{font-size:16px}
+.alert{padding:10px 12px;border-radius:10px;background:var(--badBg);color:var(--bad);font-size:14px;margin:6px 0}
+.okmsg{text-align:center;padding:40px 10px}.okmsg h2{font-size:28px;margin:10px 0 4px}
+</style>
+
+<style>
+.office{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 60px}
+.office h2.t{font-size:clamp(24px,3.4vw,36px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:800 clamp(26px,4vw,38px)/1.1 Figtree,sans-serif}.kpi span{color:var(--mut);font-size:14px}
+.kpi.al b{color:var(--bad)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px}.box h3{margin:0 0 10px;font-size:17px}
+.hb{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+.hb i{display:block;height:14px;background:var(--blue);border-radius:4px}.hb .num{text-align:right;white-space:nowrap}
+.mat{width:100%;border-collapse:collapse;font-size:15px}.mat td{padding:7px 0;border-bottom:1px solid var(--line)}.mat td:last-child{text-align:right;white-space:nowrap}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 10px}
+.tools input{flex:1;min-width:200px;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+table.reg{width:100%;border-collapse:collapse;font-size:15px}
+.reg th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:2px solid var(--ink)}
+.reg td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.reg td.r,.reg th.r{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.tag.ok{background:var(--okBg);color:var(--ok)}.tag.bad{background:var(--badBg);color:var(--bad)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.small{font-size:13px;color:var(--mut)}
+.lib{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.lib th{text-align:left;color:var(--mut);font-weight:600;font-size:13px;padding:6px;border-bottom:2px solid var(--ink)}.lib td{padding:6px;border-bottom:1px solid var(--line)}
+.lf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}.lf input,.lf select{min-height:42px;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px;width:100%}
+details.box summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32px}
+</style>
+<main id="v-office" class="office" hidden>
+  <h2 class="t" id="headline">सभी इंस्टॉलेशन एक जगह</h2>
+  <p class="small" id="srcnote"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="two">
+    <div class="box"><h3>टीम व टेक्नीशियन के हिसाब से क्षमता (kW)</h3><div id="bytech"></div></div>
+    <div class="box"><h3>कुल मटेरियल खपत</h3><table class="mat"><tbody id="matsum"></tbody></table></div>
+  </div>
+  <details class="box" id="mbox" style="margin-top:16px">
+    <summary>मास्टर डेटा — कस्टमर, मॉड्यूल और इन्वर्टर लाइब्रेरी <span class="small" id="msum"></span></summary>
+    <p class="small">1) Customer Master Database से "Full backup (JSON)" या "Customer master (full Excel)" को CSV में सेव करके नीचे के <b>इम्पोर्ट</b> बटन से लाएँ। 2) मॉड्यूल और इन्वर्टर के डेटाशीट मान एक बार यहाँ भरें (या टेम्पलेट CSV भरकर इम्पोर्ट करें)। 3) "टीम मास्टर फ़ाइल भेजें" से यह सब हर टेक्नीशियन को भेजें; वे उसे अपने ऐप में इम्पोर्ट कर लें।</p>
+    <div class="tools" style="margin:8px 0"><button class="btn p" id="mexp" style="flex:none">टीम मास्टर फ़ाइल भेजें</button><button class="btn" id="mtpl">लाइब्रेरी टेम्पलेट CSV</button></div>
+    <h3 style="margin:16px 0 0;font-size:16px">टीम और टेक्नीशियन</h3><p class="small" style="margin:4px 0 0">हर टेक्नीशियन का नाम और उसकी टीम एक बार यहाँ भरें। फ़ील्ड में नाम चुनते ही टीम अपने आप भर जाएगी, और डैशबोर्ड में टीम के हिसाब से देख सकेंगे।</p>
+    <div class="lf" id="tfm"><input data-k="name" placeholder="टेक्नीशियन का नाम*"><input data-k="team" placeholder="टीम*" list="dl-team"><input data-k="phone" placeholder="मोबाइल"><button class="btn" type="button" id="tadd">जोड़ें</button><button class="btn" type="button" id="tcan" hidden>रद्द</button></div>
+    <div class="scroll"><table class="lib"><thead><tr><th>टेक्नीशियन</th><th>टीम</th><th>मोबाइल</th><th></th></tr></thead><tbody id="tlist"></tbody></table></div>
+    <h3 style="margin:16px 0 0;font-size:16px">मॉड्यूल लाइब्रेरी</h3>
+    <div class="lf" id="mf"><input data-k="make" placeholder="मेक*"><input data-k="model" placeholder="मॉडल*"><input data-k="wp" type="number" step="any" placeholder="Wp*"><select data-k="type"><option>TOPCon</option><option>Mono PERC</option><option>Bifacial</option><option>HJT</option><option>Poly</option></select><input data-k="voc" type="number" step="any" placeholder="Voc V*"><input data-k="isc" type="number" step="any" placeholder="Isc A*"><input data-k="vmp" type="number" step="any" placeholder="Vmp V"><input data-k="imp" type="number" step="any" placeholder="Imp A"><button class="btn" type="button" id="maddm">जोड़ें</button><button class="btn" type="button" id="mcan" hidden>रद्द</button></div>
+    <div class="scroll"><table class="lib"><thead><tr><th>मेक</th><th>मॉडल</th><th>Wp</th><th>टाइप</th><th>Voc</th><th>Isc</th><th>Vmp</th><th>Imp</th><th></th></tr></thead><tbody id="mlist"></tbody></table></div>
+    <h3 style="margin:16px 0 0;font-size:16px">इन्वर्टर लाइब्रेरी</h3>
+    <div class="lf" id="vf"><input data-k="make" placeholder="मेक*"><input data-k="model" placeholder="मॉडल*"><input data-k="kw" type="number" step="any" placeholder="kW*"><input data-k="maxdc" type="number" step="any" placeholder="अधिकतम DC V*"><input data-k="mppt" placeholder="MPPT रेंज (V)"><button class="btn" type="button" id="maddv">जोड़ें</button><button class="btn" type="button" id="vcan" hidden>रद्द</button></div>
+    <div class="scroll"><table class="lib"><thead><tr><th>मेक</th><th>मॉडल</th><th>kW</th><th>अधिकतम DC V</th><th>MPPT</th><th></th></tr></thead><tbody id="vlist"></tbody></table></div>
+  </details>
+  <div class="tools">
+    <select id="tf" aria-label="टीम" style="min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px" hidden><option value="">सभी टीम</option></select>
+    <input id="q" type="search" placeholder="कस्टमर कोड, नाम, टेक्नीशियन या पैनल/इन्वर्टर सीरियल से खोजें">
+    <button class="btn" id="csv">Excel (CSV) डाउनलोड</button><button class="btn" id="scsv">सीरियल नंबर CSV</button>
+  </div>
+  <div class="tools" style="margin-top:0">
+    <button class="btn p" id="exp" style="flex:none">ऑफिस को भेजें</button>
+    <button class="btn" id="bak">पूरा बैकअप</button>
+    <label class="btn" style="display:inline-flex;align-items:center">इम्पोर्ट (रिपोर्ट / मास्टर / CSV)<input type="file" id="imp" accept=".json,.csv,.xlsx,.xls,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" multiple hidden></label>
+  </div>
+  <p class="small">टेक्नीशियन: "ऑफिस को भेजें" दबाकर फ़ाइल WhatsApp/ईमेल से भेजें। ऑफिस: यही HTML फ़ाइल कंप्यूटर पर खोलकर वह फ़ाइल "इम्पोर्ट" करें।</p>
+  <p class="small" id="csvmsg"></p>
+  <table class="reg stack"><thead><tr><th>तारीख</th><th>कोड</th><th>कस्टमर</th><th>टेक्नीशियन</th><th class="r">kW</th><th>स्थिति</th><th>जाँच</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(10,15,30,.55);display:flex;justify-content:center;align-items:flex-start;overflow:auto;z-index:20;padding:20px 10px}
+.dlg>div{background:var(--bg);border-radius:16px;max-width:760px;width:100%;padding:20px}
+.dlg h3{margin:16px 0 6px;font-size:16px;color:var(--blue)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px;font-size:15px}
+.kv div span{color:var(--mut);font-size:13px;display:block}
+.dlg img.sg{max-width:260px;width:100%;background:#fff;border-radius:8px;border:1px solid var(--line)}
+</style>
+<div id="dlg" class="dlg" hidden></div>
+
+<div class="bar" id="bar">
+  <button class="btn" id="prev" type="button">पीछे</button>
+  <button class="btn p" id="next" type="button">आगे</button>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const n=v=>{const x=parseFloat(v);return isNaN(x)?0:x};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const TECHS=['रमेश यादव','सुनील कुमार','विकास शर्मा','अजय सिंह','प्रदीप वर्मा','मनोज पटेल'];
+const F={
+s0:[['tech','टेक्नीशियन का नाम','tech',1],['team','टीम (टेक्नीशियन चुनते ही भर जाएगी)','pick:dl-team'],['work','इस विज़िट में किया गया काम','checks',1],['i_date','इंस्टॉलेशन तारीख','date',1],['cust_id','कस्टमर कोड (CUS-…) — चुनते ही डिटेल भर जाएँगे','pick:dl-cust'],['proj_id','प्रोजेक्ट ID (PRJ-…)','pick:dl-proj'],['c_name','कस्टमर का नाम','text',1],['c_phone','मोबाइल नंबर','tel',1],['c_cons','कंज़्यूमर / K नंबर','text'],['c_meter','मीटर नंबर','text'],['discom','DISCOM','text'],['c_addr','पता','area',1],['c_loc','लोकेशन (Google Maps लिंक / गाँव)','text'],['sys_type','सिस्टम प्रकार','sel:On-grid|Hybrid|Off-grid'],['sys_kw','सिस्टम साइज़ (kW)','num',1]],
+sst:[['struct','स्ट्रक्चर','sel:GI|हॉट-डिप GI|एल्युमिनियम|MS पेंटेड'],['struct_kg','स्ट्रक्चर वज़न (kg)','num'],['struct_src','स्ट्रक्चर कहाँ से','selv:ready=रेडीमेड (फ़ैक्टरी से तैयार)|site=साइट पर फैब्रिकेट|custom=कस्टमाइज़्ड (बदलाव के साथ)'],['fab_status','फैब्रिकेशन / कस्टमाइज़ेशन की स्थिति','selv:na=लागू नहीं|notstarted=शुरू नहीं हुआ|progress=चल रहा है|done=पूरा हो गया'],['fab_note','फैब्रिकेशन विवरण (साइज़, ऊँचाई, बदलाव, बाकी काम)','area']],
+spm:[['p_model','मॉड्यूल मॉडल — चुनते ही डेटाशीट भर जाएगी','pick:dl-mod'],['p_make','पैनल मेक','text',1],['p_type','पैनल टाइप','sel:Mono PERC|TOPCon|Bifacial|HJT|Poly'],['p_watt','पैनल वॉट (Wp)','num',1],['p_qty','पैनल संख्या','num',1],['p_serial','पैनल सीरियल नंबर (हर लाइन में एक)','areascan']],
+sdc:[['inv_model','इन्वर्टर मॉडल — चुनते ही डिटेल भर जाएँगे','pick:dl-inv'],['inv_make','इन्वर्टर मेक','text',1],['inv_kw','इन्वर्टर क्षमता (kW)','num',1],['inv_serial','इन्वर्टर सीरियल नंबर','scan',1],['dc_cable','DC केबल (मीटर)','num'],['ac_cable','AC केबल (मीटर)','num'],['acdb','ACDB (संख्या)','num'],['dcdb','DCDB (संख्या)','num'],['mc4','MC4 कनेक्टर (जोड़ी)','num'],['conduit','कंड्यूट / पाइप (मीटर)','num'],['net_meter','नेट मीटर','sel:लगा दिया|आवेदन किया|बाकी']],
+sea:[['earth_cable','अर्थिंग केबल/स्ट्रिप (मीटर)','num'],['earth_kit','अर्थिंग किट (संख्या)','num'],['la','लाइटनिंग अरेस्टर (संख्या)','num'],['la_cable','LA केबल / डाउन कंडक्टर (मीटर)','num'],['e_dc','अर्थ पिट रेज़िस्टेंस – DC (Ω)','num'],['e_ac','अर्थ पिट रेज़िस्टेंस – AC (Ω)','num'],['e_la','अर्थ पिट रेज़िस्टेंस – LA (Ω)','num']],
+s2a:[['m_voc','पैनल Voc (V, STC)','num',1],['m_isc','पैनल Isc (A, STC)','num',1],['inv_max','इन्वर्टर अधिकतम DC वोल्टेज (V)','num',1]],
+s2b:[['ir','इन्सुलेशन रेज़िस्टेंस (MΩ)','num'],['acv','AC वोल्टेज (V)','num'],['gen_kwh','इन्वर्टर पहली रीडिंग (kWh)','num']],
+s3:[['remarks','टिप्पणी / कोई समस्या','area']]};
+const LABEL={};Object.values(F).flat().forEach(d=>LABEL[d[0]]=d[1].split(' — ')[0]);
+const OPTS={};Object.values(F).flat().forEach(d=>{if(String(d[2]).startsWith('selv:')){OPTS[d[0]]={};d[2].slice(5).split('|').forEach(o=>{const [v,x]=o.split('=');OPTS[d[0]][v]=x})}});
+const disp=(k,v)=>(OPTS[k]&&OPTS[k][v])||v;
+
+const WORK=[['st','स्ट्रक्चर (फैब्रिकेशन / इंस्टॉलेशन)'],['pm','पैनल माउंटिंग'],['dc','DC वायरिंग व इन्वर्टर/AC'],['ea','अर्थिंग व LA'],['tc','टेस्टिंग व कमीशनिंग']];
+const field=([k,l,t,r])=>{if(t==='checks')return `<fieldset class="works w"><legend>${esc(l)} <b style="color:var(--bad)">*</b></legend>${WORK.map(([c,x])=>`<label class="ck"><input type="checkbox" name="work" value="${c}" checked> ${esc(x)}</label>`).join('')}</fieldset><div class="info w" id="info-work" hidden></div>`;const w=(t==='area'||t==='areascan'||t.startsWith('pick'))?' w':'';const lab=`<label class="f${w}" for="i-${k}"><span>${esc(l)}${r?' <b>*</b>':''}</span>`;
+ if(t.startsWith('selv:'))return lab+`<select id="i-${k}" name="${k}">${t.slice(5).split('|').map(o=>{const [v,x]=o.split('=');return `<option value="${v}">${esc(x)}</option>`}).join('')}</select></label>`;
+ if(t.startsWith('sel:'))return lab+`<select id="i-${k}" name="${k}">${t.slice(4).split('|').map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`;
+ if(t==='area')return lab+`<textarea id="i-${k}" name="${k}"${r?' required':''}></textarea></label>`;
+ if(t.startsWith('pick:'))return lab+`<input id="i-${k}" name="${k}" list="${t.slice(5)}" autocomplete="off" placeholder="टाइप करें या सूची से चुनें"></label><div class="info w" id="info-${k}" hidden></div>`;
+ if(t==='scan')return lab+`<span class="inrow"><input id="i-${k}" name="${k}" autocomplete="off"${r?' required':''}><button type="button" class="sbtn" data-scan="${k}" aria-label="बारकोड स्कैन करें">📷 स्कैन</button></span></label>`;
+ if(t==='areascan')return lab+`<textarea id="i-${k}" name="${k}" placeholder="स्कैन करें या हाथ से लिखें"></textarea><span class="inrow" style="align-items:center"><button type="button" class="sbtn" data-scan="${k}" data-multi="1">📷 एक-एक करके सारे पैनल स्कैन करें</button><span class="hint" id="cnt-${k}" style="margin:0"></span></span></label>`;
+ if(t==='tech')return lab+`<input id="i-${k}" name="${k}" list="techs" autocomplete="off" required><datalist id="techs">${TECHS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>`;
+ const ty=t==='num'?'number" inputmode="decimal" step="any':t;return lab+`<input id="i-${k}" name="${k}" type="${ty}"${r?' required':''}></label>`};
+for(const s in F)$('#'+s).innerHTML=F[s].map(field).join('');
+document.body.insertAdjacentHTML('beforeend','<datalist id="dl-cust"></datalist><datalist id="dl-proj"></datalist><datalist id="dl-mod"></datalist><datalist id="dl-inv"></datalist><datalist id="dl-team"></datalist>');
+$('#i-c_loc').insertAdjacentHTML('afterend','<button type="button" class="btn s" id="gps" style="margin-top:4px">📍 मेरी लोकेशन लें</button>');
+$('#gps').onclick=()=>{const b=$('#gps');if(!navigator.geolocation){b.textContent='इस फ़ोन में लोकेशन उपलब्ध नहीं';return}b.textContent='लोकेशन ढूँढ रहे हैं…';
+ navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude.toFixed(6),lo=p.coords.longitude.toFixed(6);$('#i-c_loc').value='https://maps.google.com/?q='+la+','+lo;b.textContent='📍 लोकेशन मिल गई ✓ (±'+Math.round(p.coords.accuracy)+' m)';saveDraft()},
+ ()=>{b.textContent='लोकेशन नहीं मिली — GPS चालू करें या हाथ से भरें'},{enableHighAccuracy:true,timeout:20000})};
+$('#i-i_date').value=today();$('#i-inv_max').value=1000;
+
+/* ---------- steps (only the ticked tasks open) ---------- */
+const STEPN={site:'साइट',st:'स्ट्रक्चर',pm:'पैनल',dc:'DC/इन्वर्टर',ea:'अर्थिंग',tc:'टेस्टिंग',fin:'फ़ोटो व सबमिट'};let step=0;
+const SEC={};document.querySelectorAll('[data-step]').forEach(s=>SEC[s.dataset.step]=s);
+const ALLW=WORK.map(w=>w[0]);
+const curWork=()=>[...document.querySelectorAll('[name=work]:checked')].map(x=>x.value);
+const hasW=c=>curWork().includes(c);
+const wName=c=>(WORK.find(w=>w[0]===c)||[c,c])[1];
+const worksOf=r=>{let w=Array.isArray(r.work)&&r.work.length?r.work:(r.f&&r.f.work?String(r.f.work).split(',').filter(Boolean):ALLW);if(w.includes('st')&&!w.includes('pm')&&r.f&&n(r.f.p_qty))w=[...w,'pm'];return w};
+const flow=()=>['site',...ALLW.filter(hasW),'fin'];
+function drawSteps(scroll){const fl=flow();if(step>=fl.length)step=fl.length-1;const cur=fl[step],st=$('#steps');
+ st.style.gridTemplateColumns=`repeat(${fl.length},minmax(0,1fr))`;
+ st.innerHTML=fl.map((x,i)=>`<button type="button" data-go="${i}" class="${i<step?'done':i===step?'cur':''}"><i></i><span>${i+1}. ${STEPN[x]}</span></button>`).join('');
+ for(const k in SEC)SEC[k].hidden=k!==cur;
+ const tc=hasW('tc');$('#signwrap').hidden=!tc;$('#signote').hidden=tc;
+ $('#prev').style.visibility=step?'visible':'hidden';$('#next').textContent=cur==='fin'?'सबमिट करें ✓':'आगे';if(cur==='fin')review();if(scroll!==false)scrollTo({top:0})}
+function valid(i){const code=flow()[i],sec=SEC[code];let ok=true;sec.querySelectorAll('[required]').forEach(el=>{const bad=!el.value.trim();el.classList.toggle('err',bad);if(bad&&ok){el.focus();ok=false}});
+ if(code==='site'&&!curWork().length){ok=false;info('work','कम से कम एक काम चुनें',false)}
+ if(code==='tc'&&!strs.some(s=>n(s.voc))){ok=false;$('#strs').insertAdjacentHTML('afterbegin','<div class="alert">कम से कम एक स्ट्रिंग की Voc रीडिंग भरें</div>')}return ok}
+$('#steps').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=+b.dataset.go;if(g<step||[...Array(g).keys()].every(valid)){step=g;drawSteps()}};
+$('#prev').onclick=()=>{if(step){step--;drawSteps()}};
+$('#next').onclick=()=>{const fl=flow();if(step<fl.length-1){if(valid(step)){step++;drawSteps()}}else submit()};
+$('#frm').addEventListener('change',e=>{if(e.target.name==='work'){info('work','');drawSteps(false);saveDraft()}
+ if(e.target.name==='struct_src'){const fs=$('#i-fab_status');if(e.target.value==='ready')fs.value='na';else if(fs.value==='na')fs.value='progress';saveDraft()}});
+$('#frm').addEventListener('input',e=>{e.target.classList.remove('err');kwCalc();if(e.target.id==='i-p_serial'||e.target.id==='i-p_qty')serialCount();saveDraft()});
+
+function kwCalc(){const kw=n($('#i-p_watt').value)*n($('#i-p_qty').value)/1000,sys=n($('#i-sys_kw').value),el=$('#kwcalc');
+ const diff=sys&&kw&&Math.abs(kw-sys)/sys>0.05;el.className='calc'+(diff?' warn':'');
+ el.innerHTML=kw?`लगे पैनल की कुल क्षमता: <b class="num">${kw.toFixed(2)} kWp</b>${sys?(diff?` — सिस्टम साइज़ ${sys} kW से मेल नहीं खाती, जाँचें`:' — सिस्टम साइज़ से मेल खाती है ✓'):''}`:'पैनल वॉट और संख्या भरने पर कुल क्षमता यहाँ दिखेगी'}
+
+
+/* ---------- master data: customers, projects, module & inverter library ---------- */
+let M=Object.assign({techs:[],customers:[],projects:[],modules:[],inverters:[],updated:0,custFrom:''},ls.get('sr_master',{}));
+const digits=v=>String(v||'').replace(/\D/g,'').slice(-10);
+const mkey=x=>(String(x.make||'').trim()+' '+String(x.model||'').trim()).trim();
+const DEV=(()=>{let d=ls.get('sr_dev','');if(!d){d='D-'+Math.random().toString(36).slice(2,6).toUpperCase();ls.set('sr_dev',d)}return d})();
+const techOf=nm=>(M.techs||[]).find(t=>t.name.trim().toLowerCase()===String(nm||'').trim().toLowerCase());
+const teamOf=r=>r.team||(r.f&&r.f.team)||(techOf(r.tech)||{}).team||'';
+const teams=()=>{let rs=[];try{rs=records}catch(e){}return[...new Set([...(M.techs||[]).map(t=>t.team),...rs.map(teamOf)].filter(Boolean))].sort()};
+function mergeTechs(list){(list||[]).forEach(t=>{if(!t||!t.name)return;const o={name:String(t.name).trim(),team:String(t.team||'').trim(),phone:String(t.phone||'').trim()},i=M.techs.findIndex(x=>x.name.toLowerCase()===o.name.toLowerCase());if(i>=0)M.techs[i]=o;else M.techs.push(o)})}
+const isMod=x=>x&&('wp' in x||'voc' in x);
+const cap=x=>isMod(x)?n(x.wp):n(x.kw);
+const ukey=x=>(mkey(x)+'|'+cap(x)).toLowerCase();
+const dkey=x=>mkey(x)+' ('+(isMod(x)?cap(x)+' Wp':cap(x)+' kW')+')';
+const opt=(v,l)=>`<option value="${esc(v)}" label="${esc(l)}"></option>`;
+function fillLists(){$('#techs').innerHTML=(M.techs.length?M.techs.map(t=>opt(t.name,t.team)):TECHS.map(x=>opt(x,''))).join('');$('#dl-team').innerHTML=teams().map(t=>opt(t,'')).join('');$('#dl-cust').innerHTML=M.customers.map(c=>opt(c.id,[c.name,c.phone,c.city].filter(Boolean).join(' · '))).join('');
+ $('#dl-proj').innerHTML=M.projects.map(p=>{const c=M.customers.find(x=>x.id===p.cid);return opt(p.id,[p.cid,c&&c.name,p.kw&&p.kw+' kW'].filter(Boolean).join(' · '))}).join('');
+ $('#dl-mod').innerHTML=M.modules.map(m=>opt(dkey(m),`${m.wp} Wp · Voc ${m.voc} V · Isc ${m.isc} A`)).join('');
+ $('#dl-inv').innerHTML=M.inverters.map(v=>opt(dkey(v),`${v.kw} kW · Max DC ${v.maxdc} V`)).join('')}
+function saveM(){M.updated=Date.now();ls.set('sr_master',M);fillLists();drawMaster()}
+const setv=(k,v)=>{const el=$('#i-'+k);if(!el||v===undefined||v===null||v==='')return;if(el.tagName==='SELECT'){if(![...el.options].some(o=>o.value==v))el.add(new Option(v,v))}el.value=v;el.classList.remove('err')};
+const info=(k,t,ok)=>{const el=$('#info-'+k);if(!el)return;el.hidden=!t;el.className='info w'+(ok?'':' no');el.textContent=t||''};
+function findCust(v){v=String(v||'').trim();if(!v)return null;const u=v.toUpperCase();return M.customers.find(c=>String(c.id).toUpperCase()===u)||(digits(v).length===10?M.customers.find(c=>digits(c.phone)===digits(v)):null)}
+function applyCust(c,p){setv('cust_id',c.id);setv('c_name',c.name);setv('c_phone',c.phone);setv('c_addr',[c.addr,c.city,c.state,c.pin].filter(Boolean).join(', '));setv('c_cons',c.consumer);setv('c_meter',c.meter);setv('discom',c.discom);
+ const ps=M.projects.filter(x=>x.cid===c.id);if(!p&&ps.length===1)p=ps[0];if(p){setv('proj_id',p.id);setv('sys_kw',p.kw)}else setv('sys_kw',c.kw);
+ info('cust_id',`✓ ${c.id} — ${c.name} के डिटेल भर दिए`+(p?` (प्रोजेक्ट ${p.id}, ${p.kw||'?'} kW)`:ps.length>1?` • इस कस्टमर के ${ps.length} प्रोजेक्ट हैं, प्रोजेक्ट ID चुनें`:''),true);kwCalc();siteHint();saveDraft()}
+function onCust(){const v=$('#i-cust_id').value;if(!v.trim())return info('cust_id','');const c=findCust(v);
+ if(c)applyCust(c);else info('cust_id',M.customers.length?'यह कोड मास्टर में नहीं मिला — डिटेल हाथ से भरें':'कस्टमर मास्टर अभी इम्पोर्ट नहीं हुआ (ऑफिस डैशबोर्ड → मास्टर डेटा) — डिटेल हाथ से भरें',false)}
+function onProj(){const v=$('#i-proj_id').value.trim().toUpperCase();if(!v)return info('proj_id','');const p=M.projects.find(x=>String(x.id).toUpperCase()===v);
+ if(!p)return info('proj_id','यह प्रोजेक्ट ID मास्टर में नहीं मिला',false);info('proj_id','');const c=M.customers.find(x=>x.id===p.cid);if(c)applyCust(c,p);else{setv('cust_id',p.cid);setv('sys_kw',p.kw);siteHint()}}
+function findLib(list,v){v=String(v||'').trim().toLowerCase();if(!v)return null;let r=list.filter(x=>dkey(x).toLowerCase()===v);if(r.length)return r[0];
+ r=list.filter(x=>mkey(x).toLowerCase()===v);if(!r.length)r=list.filter(x=>String(x.model).trim().toLowerCase()===v);return r.length===1?r[0]:r.length>1?'many':null}
+function onMod(){const m=findLib(M.modules,$('#i-p_model').value);if(!$('#i-p_model').value.trim())return info('p_model','');if(m==='many')return info('p_model','इस मॉडल के कई वेरिएंट हैं — सूची से सही वॉट/kW वाला चुनें',false);
+ if(!m)return info('p_model','यह मॉडल लाइब्रेरी में नहीं है — इस बार मेक, वॉट और (टेस्टिंग स्टेप में) Voc/Isc हाथ से भरें; सबमिट होते ही यह मॉडल इस फ़ोन की लाइब्रेरी में जुड़ जाएगा',false);
+ setv('p_model',m.model);setv('p_make',m.make);setv('p_watt',m.wp);setv('p_type',m.type);setv('m_voc',m.voc);setv('m_isc',m.isc);
+ info('p_model',`✓ डेटाशीट: ${m.make} ${m.model} • ${m.wp} Wp • Voc ${m.voc} V • Isc ${m.isc} A`+(m.vmp?` • Vmp ${m.vmp} V • Imp ${m.imp} A`:''),true);kwCalc();drawStrs();saveDraft()}
+function onInv(){const v=findLib(M.inverters,$('#i-inv_model').value);if(!$('#i-inv_model').value.trim())return info('inv_model','');if(v==='many')return info('inv_model','इस मॉडल के कई वेरिएंट हैं — सूची से सही वॉट/kW वाला चुनें',false);
+ if(!v)return info('inv_model','यह इन्वर्टर लाइब्रेरी में नहीं है — डिटेल हाथ से भरें; सबमिट होते ही यह जुड़ जाएगा',false);
+ setv('inv_model',v.model);setv('inv_make',v.make);setv('inv_kw',v.kw);setv('inv_max',v.maxdc);info('inv_model',`✓ ${v.make} ${v.model} • ${v.kw} kW • अधिकतम DC ${v.maxdc} V`+(v.mppt?` • MPPT ${v.mppt}`:''),true);drawStrs();saveDraft()}
+$('#i-cust_id').addEventListener('change',onCust);$('#i-proj_id').addEventListener('change',onProj);$('#i-p_model').addEventListener('change',onMod);$('#i-inv_model').addEventListener('change',onInv);
+function learn(f){let ch=0;const m={make:f.p_make,model:f.p_model,wp:n(f.p_watt),type:f.p_type,voc:n(f.m_voc),isc:n(f.m_isc)};
+ if(m.make&&m.model&&m.wp&&m.voc&&m.isc&&!M.modules.some(x=>ukey(x)===ukey(m))){M.modules.push({...m,src:'field'});ch=1}
+ const v={make:f.inv_make,model:f.inv_model,kw:n(f.inv_kw),maxdc:n(f.inv_max)};if(v.make&&v.model&&v.kw&&!M.inverters.some(x=>ukey(x)===ukey(v))){M.inverters.push({...v,src:'field'});ch=1}if(ch)saveM()}
+function serialCount(){const el=$('#cnt-p_serial');if(!el)return;const s=$('#i-p_serial').value.split(/\n/).map(x=>x.trim()).filter(Boolean),q=n($('#i-p_qty').value),d=s.length-new Set(s).size;
+ el.textContent=s.length?`${s.length} सीरियल${q?` / ${q} पैनल`:''}${d?` • ${d} डुप्लिकेट!`:''}${q&&s.length!==q?' — संख्या मेल नहीं खाती':s.length&&q?' ✓':''}`:''}
+
+/* ---------- barcode / QR scanner ---------- */
+let det=null,stream=null,scanK=null,scanMulti=false,scanT=0,lastV='',lastAt=0;
+document.body.insertAdjacentHTML('beforeend',`<div id="scan" class="scan" hidden role="dialog" aria-label="बारकोड स्कैनर"><div class="sbox"><video id="vid" playsinline muted></video><div class="sline"></div></div><p id="scanMsg"></p><div class="srow"><label class="btn" style="display:inline-flex;align-items:center">फ़ोटो लेकर स्कैन<input type="file" id="scanPic" accept="image/*" capture="environment" hidden></label><button class="btn p" type="button" id="scanDone">पूरा हुआ</button></div></div>`);
+async function getDet(){if(det)return det;if(!('BarcodeDetector' in window))return null;try{const f=await BarcodeDetector.getSupportedFormats();det=new BarcodeDetector(f&&f.length?{formats:f}:undefined)}catch(e){det=null}return det}
+async function openScan(k,multi){scanK=k;scanMulti=multi;lastV='';$('#scan').hidden=false;const sm=$('#scanMsg');sm.textContent='कोड को पीली लाइन के सामने रखें';
+ if(!await getDet()){sm.textContent='इस फ़ोन के ब्राउज़र में बारकोड स्कैन उपलब्ध नहीं — कृपया Chrome अपडेट करें या नंबर हाथ से भरें';return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});const v=$('#vid');v.srcObject=stream;await v.play();tick()}
+ catch(e){stream=null;sm.textContent='लाइव कैमरा नहीं खुला — "फ़ोटो लेकर स्कैन" दबाएँ'}}
+async function tick(){if(!stream)return;try{(await det.detect($('#vid'))).forEach(c=>got(c.rawValue))}catch(e){}scanT=setTimeout(tick,200)}
+function closeScan(){clearTimeout(scanT);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#vid').srcObject=null;$('#scan').hidden=true;serialCount()}
+function beep(){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=1500;o.connect(a.destination);o.start();o.stop(a.currentTime+0.08);setTimeout(()=>a.close(),300)}catch(e){}}
+function got(raw){const v=String(raw||'').replace(/\s+/g,' ').trim().slice(0,120);if(!v)return;const now=Date.now();if(v===lastV&&now-lastAt<2500)return;lastV=v;lastAt=now;const sm=$('#scanMsg');
+ if(scanK==='p_serial'){const ta=$('#i-p_serial'),s=ta.value.split(/\n/).map(x=>x.trim()).filter(Boolean);if(s.includes(v)){sm.textContent='यह पैनल पहले ही स्कैन हो चुका: '+v;return}
+  s.push(v);ta.value=s.join('\n');beep();const q=n($('#i-p_qty').value);sm.textContent=`✓ ${v} — कुल ${s.length}${q?' / '+q:''} पैनल`;saveDraft();serialCount();if(!scanMulti||(q&&s.length>=q)){if(q&&s.length>=q)sm.textContent+=' • सारे पैनल हो गए';setTimeout(closeScan,700)}}
+ else{setv(scanK,v);beep();saveDraft();closeScan()}}
+$('#frm').addEventListener('click',e=>{const b=e.target.closest('[data-scan]');if(b)openScan(b.dataset.scan,!!b.dataset.multi)});
+$('#scanDone').onclick=closeScan;
+$('#scanPic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const sm=$('#scanMsg');if(!await getDet()){sm.textContent='बारकोड स्कैन उपलब्ध नहीं';return}
+ try{const bm=await createImageBitmap(f),c=await det.detect(bm);if(!c.length){sm.textContent='फ़ोटो में कोड नहीं मिला — पास से, सीधी और साफ़ फ़ोटो लें';return}c.forEach(x=>got(x.rawValue))}catch(err){sm.textContent='फ़ोटो पढ़ी नहीं जा सकी'}};
+fillLists();
+function onTech(){const v=$('#i-tech').value.trim(),t=techOf(v);if(t)setv('team',t.team);if(v)ls.set('sr_me',v);saveDraft()}
+$('#i-tech').addEventListener('change',onTech);
+
+/* ---------- strings ---------- */
+let strs=[{n:'',voc:'',isc:''}];
+function check(s){const mv=n($('#i-m_voc').value),mi=n($('#i-m_isc').value),mx=n($('#i-inv_max').value),v=n(s.voc),i=n(s.isc),c=n(s.n);
+ if(!v||!c||!mv)return{cls:'na',t:'पैनल संख्या, Voc और डेटाशीट Voc भरने पर जाँच होगी',bad:false};
+ const exp=c*mv,r=v/exp,iss=[];
+ if(mx&&v>mx)iss.push(`Voc ${v}V इन्वर्टर सीमा ${mx}V से ज़्यादा!`);
+ if(r<0.8)iss.push(`Voc अपेक्षित ${exp.toFixed(0)}V का सिर्फ़ ${(r*100).toFixed(0)}% — कोई पैनल/कनेक्टर ढीला या उल्टा हो सकता है`);
+ if(r>1.05)iss.push(`Voc अपेक्षित ${exp.toFixed(0)}V से ज़्यादा — पैनल संख्या जाँचें`);
+ if(mi&&i>mi*1.1)iss.push(`Isc ${i}A पैनल Isc ${mi}A से ज़्यादा`);
+ return iss.length?{cls:'bad',t:iss.join(' • '),bad:true}:{cls:'ok',t:`ठीक ✓ अपेक्षित Voc ≈ ${exp.toFixed(0)}V, मापा ${v}V (${(r*100).toFixed(0)}%)`,bad:false}}
+function drawStrs(){$('#strs').innerHTML=strs.map((s,k)=>{const c=check(s);return`<div class="st" data-k="${k}"><div class="no">S${k+1}</div>
+ <label class="f">पैनल/स्ट्रिंग<input data-f="n" type="number" inputmode="numeric" value="${esc(s.n)}"></label>
+ <label class="f">Voc (V)<input data-f="voc" type="number" inputmode="decimal" step="any" value="${esc(s.voc)}"></label>
+ <label class="f">Isc (A)<input data-f="isc" type="number" inputmode="decimal" step="any" value="${esc(s.isc)}"></label>
+ <button type="button" class="x" aria-label="स्ट्रिंग हटाएँ">×</button><div class="chk ${c.cls}">${esc(c.t)}</div></div>`}).join('')}
+$('#strs').addEventListener('input',e=>{const r=e.target.closest('.st');if(!r||!e.target.dataset.f)return;strs[r.dataset.k][e.target.dataset.f]=e.target.value;const c=check(strs[r.dataset.k]),el=r.querySelector('.chk');el.className='chk '+c.cls;el.textContent=c.t;saveDraft()});
+$('#strs').addEventListener('click',e=>{if(!e.target.closest('.x'))return;const k=+e.target.closest('.st').dataset.k;strs.splice(k,1);if(!strs.length)strs.push({n:'',voc:'',isc:''});drawStrs();saveDraft()});
+$('#addStr').onclick=()=>{const last=strs[strs.length-1];strs.push({n:last?.n||'',voc:'',isc:''});drawStrs()};
+$('#s2a').addEventListener('input',drawStrs);
+
+/* ---------- photos & signature ---------- */
+let photos=[];
+$('#pic').onchange=async e=>{for(const f of [...e.target.files].slice(0,8-photos.length)){photos.push(await shrink(f))}e.target.value='';drawPics()};
+function shrink(f){return new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,640/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',0.6))};img.onerror=()=>res(null);img.src=URL.createObjectURL(f)}).then(x=>x||'')}
+function drawPics(){photos=photos.filter(Boolean);$('#pics').innerHTML=photos.map((p,i)=>`<figure><img src="${p}" alt="साइट फ़ोटो ${i+1}"><button type="button" data-i="${i}" aria-label="फ़ोटो हटाएँ">×</button></figure>`).join('')}
+$('#pics').onclick=e=>{const b=e.target.closest('button');if(b){photos.splice(+b.dataset.i,1);drawPics()}};
+const cv=$('#sig'),cx=cv.getContext('2d');let drawing=false,signed=false;
+function sizeSig(){const r=cv.getBoundingClientRect();if(!r.width)return;cv.width=r.width*2;cv.height=r.height*2;cx.scale(2,2);cx.fillStyle='#fff';cx.fillRect(0,0,r.width,r.height);cx.lineWidth=2.4;cx.lineCap='round';cx.strokeStyle='#111';signed=false}
+const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);cx.beginPath();cx.moveTo(...pt(e))};
+cv.onpointermove=e=>{if(!drawing)return;cx.lineTo(...pt(e));cx.stroke();signed=true};
+cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+$('#sigClr').onclick=sizeSig;
+
+function data(){const fd=new FormData($('#frm')),o={};fd.forEach((v,k)=>{if(k!=='work')o[k]=String(v).trim()});o.work=fd.getAll('work').join(',');const w=o.work.split(',');ALLW.forEach(c=>{if(!w.includes(c))SEC[c].querySelectorAll('[name]').forEach(el=>{if(el.name!=='work')delete o[el.name]})});return o}
+function alertsOf(f,ss){const a=[];ss.forEach((s,i)=>{const c=check.call(null,s,f);if(c.bad)a.push(`S${i+1}: ${c.t}`)});
+ if(f.ir&&n(f.ir)<1)a.push(`इन्सुलेशन रेज़िस्टेंस ${f.ir} MΩ (1 MΩ से कम)`);
+ ['e_dc','e_ac','e_la'].forEach(k=>{if(f[k]&&n(f[k])>5)a.push(`${LABEL[k]} ${f[k]} Ω (5 Ω से ज़्यादा)`)});
+ const kw=n(f.p_watt)*n(f.p_qty)/1000;const wk=String(f.work??'pm,tc').split(',');if(wk.includes('pm')&&wk.includes('tc')&&n(f.sys_kw)&&kw&&Math.abs(kw-n(f.sys_kw))/n(f.sys_kw)>0.05)a.push(`पैनल क्षमता ${kw.toFixed(2)} kWp, सिस्टम साइज़ ${f.sys_kw} kW से अलग`);return a}
+function review(){const f=data(),a=alertsOf(f,hasW('tc')?strs:[]);$('#review').innerHTML='<p class="hint" style="margin:0 0 8px"><b>इस विज़िट में:</b> '+esc(curWork().map(wName).join(', '))+'</p>'+`<h3 style="font-size:17px;margin:0 0 6px">सबमिट से पहले जाँच</h3>`+(a.length?a.map(x=>`<div class="alert">⚠ ${esc(x)}</div>`).join('')+'<p class="hint">आप फिर भी सबमिट कर सकते हैं; ऑफिस में यह एंट्री लाल निशान के साथ दिखेगी।</p>':'<div class="calc">सभी रीडिंग सामान्य सीमा में हैं ✓</div>');requestAnimationFrame(()=>{if(!signed)sizeSig()})}
+
+/* ---------- draft ---------- */
+function saveDraft(){ls.set('sr_draft',{f:data(),strs})}
+(function(){const d=ls.get('sr_draft',null);if(!d)return;for(const k in d.f){const el=$('#i-'+k);if(el&&d.f[k])el.value=d.f[k]}if(d.strs?.length)strs=d.strs;if(d.f&&typeof d.f.work==='string'){const w=d.f.work.split(',');document.querySelectorAll('[name=work]').forEach(x=>x.checked=w.includes(x.value))}})();
+drawStrs();kwCalc();setTimeout(serialCount,0);
+if(!$('#i-tech').value){const me=ls.get('sr_me','');if(me){$('#i-tech').value=me;const t=techOf(me);if(t)setv('team',t.team)}}
+
+/* ---------- storage (offline, on this device) ---------- */
+let records=[];
+const DEMO=[
+{id:'d1',created:Date.now()-86400e3*2,sample:1,tech:'रमेश यादव',f:{i_date:'2026-12-06',c_name:'सुरेश गुप्ता',c_phone:'98xxxxxx21',c_cons:'K-4471209',discom:'PVVNL',c_addr:'शास्त्री नगर, मेरठ',sys_type:'On-grid',sys_kw:'3.3',p_make:'Waaree',p_type:'TOPCon',p_watt:'550',p_qty:'6',inv_make:'Growatt',inv_model:'MIN 3300TL-X',inv_kw:'3.3',inv_serial:'GRW33A88127',dc_cable:'30',ac_cable:'18',earth_cable:'25',struct:'हॉट-डिप GI',struct_kg:'120',earth_kit:'3',la:'1',acdb:'1',dcdb:'1',mc4:'4',conduit:'20',net_meter:'आवेदन किया',m_voc:'49.6',m_isc:'14.1',inv_max:'550',ir:'40',e_dc:'2.1',e_ac:'2.4',e_la:'3.0',acv:'236',gen_kwh:'0.4'},strs:[{n:'6',voc:'271',isc:'9.8'}],alerts:[]},
+{id:'d2',created:Date.now()-86400e3,sample:1,tech:'सुनील कुमार',f:{i_date:'2026-12-07',c_name:'अनीता देवी',c_phone:'97xxxxxx08',c_cons:'K-5520981',discom:'PVVNL',c_addr:'कंकरखेड़ा, मेरठ',sys_type:'On-grid',sys_kw:'5',p_make:'Adani',p_type:'Mono PERC',p_watt:'540',p_qty:'10',inv_make:'Solis',inv_model:'S6-GR1P5K',inv_kw:'5',inv_serial:'SOL5K22019',dc_cable:'45',ac_cable:'22',earth_cable:'30',struct:'GI',struct_kg:'190',earth_kit:'3',la:'1',acdb:'1',dcdb:'1',mc4:'6',conduit:'28',net_meter:'बाकी',m_voc:'49.5',m_isc:'13.9',inv_max:'600',ir:'25',e_dc:'1.8',e_ac:'6.2',e_la:'2.7',acv:'232',gen_kwh:'1.1'},strs:[{n:'5',voc:'224',isc:'10.2'},{n:'5',voc:'171',isc:'10.1'}],alerts:['S2: Voc अपेक्षित 248V का सिर्फ़ 69% — कोई पैनल/कनेक्टर ढीला या उल्टा हो सकता है','अर्थ पिट रेज़िस्टेंस – AC (Ω) 6.2 Ω (5 Ω से ज़्यादा)']},
+{id:'d3',created:Date.now()-3600e3*3,sample:1,tech:'रमेश यादव',f:{i_date:today(),c_name:'प्रकाश अग्रवाल',c_phone:'99xxxxxx40',c_cons:'K-3309876',discom:'PVVNL',c_addr:'गंगानगर, मेरठ',sys_type:'Hybrid',sys_kw:'2.2',p_make:'Waaree',p_type:'TOPCon',p_watt:'550',p_qty:'4',inv_make:'Luminous',inv_model:'NXG 2.5kW',inv_kw:'2.5',inv_serial:'LUM25K7781',dc_cable:'22',ac_cable:'12',earth_cable:'20',struct:'हॉट-डिप GI',struct_kg:'85',earth_kit:'3',la:'1',acdb:'1',dcdb:'1',mc4:'2',conduit:'15',net_meter:'लगा दिया',m_voc:'49.6',m_isc:'14.1',inv_max:'500',ir:'55',e_dc:'1.5',e_ac:'1.9',e_la:'2.2',acv:'238',gen_kwh:'0.2'},strs:[{n:'4',voc:'183',isc:'11.4'}],alerts:[]}];
+const IDB={db:null,
+ open(){return new Promise(res=>{try{const r=indexedDB.open('solar_reports',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})},
+ all(){return new Promise(res=>{if(!this.db)return res(ls.get('sr_recs',[]));try{const q=this.db.transaction('rec').objectStore('rec').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
+ put(r){return new Promise(res=>{if(!this.db){const x=ls.get('sr_recs',[]).filter(y=>y.id!==r.id);x.push(r);ls.set('sr_recs',x);return res()}try{const t=this.db.transaction('rec','readwrite');t.objectStore('rec').put(r);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})},
+ del(id){return new Promise(res=>{if(!this.db){ls.set('sr_recs',ls.get('sr_recs',[]).filter(y=>y.id!==id));return res()}try{const t=this.db.transaction('rec','readwrite');t.objectStore('rec').delete(id);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})}};
+async function reload(){records=(await IDB.all()).sort((x,y)=>y.created-x.created);setSync();drawOffice()}
+const pending=()=>records.filter(r=>!r.sent&&!r.sample);
+function setSync(){const p=pending().length,el=$('#sync');el.className='pill'+(p?' on':'');el.textContent=p?`${p} रिपोर्ट ऑफिस भेजनी बाकी`:'ऑफ़लाइन ऐप ✓'}
+async function saveFile(name,text,type){const blob=new Blob([text],{type});
+ try{const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return 'ok'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'ok'}
+async function exportRecs(list,label){const m=$('#csvmsg');if(!list.length){m.textContent='भेजने के लिए कोई नई रिपोर्ट नहीं है।';return false}
+ const who=((list[0].team?list[0].team+' ':'')+(list[0].tech||'team')).replace(/[^\p{L}\p{M}\p{N} _-]/gu,'').trim().replace(/ +/g,'-');
+ const name=`solar-${label}-${who}-${today()}-${new Date().getHours()}${String(new Date().getMinutes()).padStart(2,'0')}.json`;
+ const r=await saveFile(name,JSON.stringify({app:'solar-installation-report',v:1,exported:Date.now(),records:list}),'application/json');
+ if(r==='cancel'){m.textContent='भेजना रद्द किया गया।';return false}m.textContent=`${list.length} रिपोर्ट की फ़ाइल "${name}" तैयार है।`;return true}
+async function submit(){const f=data();if(hasW('tc')&&!signed){$('#review').insertAdjacentHTML('afterbegin','<div class="alert">कस्टमर का सिग्नेचर लें</div>');return}
+ const rec={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),tech:f.tech,team:f.team||(techOf(f.tech)||{}).team||'',dev:DEV,work:curWork(),f,strs:hasW('tc')?strs.filter(s=>s.voc||s.n):[],photos:photos,sign:signed?cv.toDataURL('image/jpeg',0.5):'',alerts:alertsOf(f,hasW('tc')?strs:[]),sent:false};
+ learn(f);$('#next').disabled=true;await IDB.put(rec);await reload();$('#next').disabled=false;
+ try{localStorage.removeItem('sr_draft')}catch(e){}
+ $('#frm').hidden=true;$('#steps').hidden=true;$('#bar').hidden=true;
+ $('#done').hidden=false;$('#done').innerHTML=`<div class="okmsg"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="var(--okBg)"/><path d="m22 37 10 10 18-21" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>रिपोर्ट फ़ोन में सेव हुई</h2><p>${esc(f.c_name)} — इंटरनेट मिलने पर "ऑफिस को भेजें" दबाएँ।</p>${rec.alerts.length?`<p class="hint">${rec.alerts.length} चेतावनी के साथ</p>`:''}<p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="sendNow" type="button">ऑफिस को भेजें</button><button class="btn p" id="again" type="button">नई साइट शुरू करें</button></p><p class="small" id="sendMsg"></p></div>`;
+ $('#sendNow').onclick=async()=>{const l=pending();if(await exportRecs(l,'report')){for(const r of l){r.sent=true;r.sentAt=Date.now();await IDB.put(r)}await reload();$('#sendMsg').textContent=`${l.length} रिपोर्ट भेजने के लिए तैयार की गईं ✓`}else $('#sendMsg').textContent=$('#csvmsg').textContent};
+ $('#again').onclick=()=>{$('#frm').reset();$('#i-i_date').value=today();$('#i-inv_max').value=1000;$('#i-tech').value=f.tech;$('#i-team').value=f.team||'';$('#gps').textContent='📍 मेरी लोकेशन लें';document.querySelectorAll('[id^=info-]').forEach(x=>x.hidden=true);setTimeout(serialCount,0);strs=[{n:'',voc:'',isc:''}];photos=[];drawPics();drawStrs();kwCalc();step=0;$('#frm').hidden=false;$('#steps').hidden=false;$('#bar').hidden=false;$('#done').hidden=true;drawSteps()}}
+$('#sync').onclick=()=>tab(true);
+$('#exp').onclick=async()=>{const l=pending();if(await exportRecs(l,'report')){for(const r of l){r.sent=true;r.sentAt=Date.now();await IDB.put(r)}await reload()}};
+$('#bak').onclick=()=>exportRecs(records.filter(r=>!r.sample),'backup');
+$('#imp').onchange=async e=>{let add=0,skip=0;const msgs=[],have=new Set(records.map(r=>r.id));let mch=false;
+ for(const file of e.target.files){try{const text=await file.text();
+  if(/\.xlsx?$/i.test(file.name)){msgs.push(await importXlsx(file));mch=true;continue}
+  if(/\.csv$/i.test(file.name)||!/^\s*[\[{]/.test(text)){msgs.push(await importCSV(text));mch=true;continue}
+  const j=JSON.parse(text);
+  if(j.app==='solar-team-master'){const a=mergeCust(j.customers,j.projects,'टीम मास्टर'),b=mergeLib(j.modules,j.inverters);mergeTechs(j.techs);if(Array.isArray(j.sites))M.sites=j.sites;msgs.push(`टीम मास्टर: ${M.customers.length} कस्टमर, ${M.modules.length} मॉड्यूल, ${M.inverters.length} इन्वर्टर (${a+b} नए)`);mch=true;continue}
+  if(Array.isArray(j.customers)){const a=mergeCust(j.customers,j.projects,'Customer Master');msgs.push(`Customer Master: ${a} नए, कुल ${M.customers.length} कस्टमर, ${M.projects.length} प्रोजेक्ट`);mch=true;continue}
+  for(const r of (Array.isArray(j.records)?j.records:[])){
+  if(!r||typeof r.id!=='string'||typeof r.f!=='object'||!r.f){skip++;continue}if(have.has(r.id)){skip++;continue}
+  r.sent=true;r.imported=Date.now();delete r.sample;await IDB.put(r);have.add(r.id);add++}}catch(err){skip++}}
+ e.target.value='';if(mch)saveM();await reload();if(add||!msgs.length)msgs.unshift(`${add} नई रिपोर्ट इम्पोर्ट हुईं`+(skip?`, ${skip} पहले से मौजूद/गलत होने से छोड़ी गईं`:''));$('#csvmsg').textContent=msgs.join(' • ')+'।'};
+
+/* ---------- office ---------- */
+const kwOf=r=>n(r.f.p_watt)*n(r.f.p_qty)/1000||(worksOf(r).includes('pm')?n(r.f.sys_kw):0);
+const siteKey=r=>{const f=r.f||{};return String(f.proj_id||'').trim().toUpperCase()||String(f.cust_id||'').trim().toUpperCase()||('M:'+(digits(f.c_phone)||String(f.c_name||'').trim().toLowerCase()))};
+function sitesOf(rs){const m=new Map();rs.forEach(r=>{const k=siteKey(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});
+ return [...m].map(([k,v])=>{v.sort((a,b)=>String(a.f.i_date).localeCompare(String(b.f.i_date))||a.created-b.created);const dn=new Set();v.forEach(r=>worksOf(r).forEach(w=>dn.add(w)));const last=v[v.length-1];
+  const fv=[...v].reverse().find(r=>r.f.fab_status&&r.f.fab_status!=='na');const fab=fv?{s:fv.f.fab_status,src:fv.f.struct_src||'',by:`${fv.f.i_date||''} ${teamOf(fv)||fv.tech||''}`.trim(),note:fv.f.fab_note||''}:null;if(fab&&fab.s!=='done')dn.delete('st');
+  return {k,v,last,fab,done:ALLW.filter(w=>dn.has(w)),left:ALLW.filter(w=>!dn.has(w)),kw:v.reduce((s,r)=>s+n(r.f.p_watt)*n(r.f.p_qty)/1000,0)||n(last.f.sys_kw),alerts:v.reduce((s,r)=>s+(r.alerts?.length||0),0),teams:[...new Set(v.map(teamOf).filter(Boolean))],date:last.f.i_date||''}})
+  .sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
+function siteDone(s){return s.done.map(w=>{const x=[...s.v].reverse().find(r=>worksOf(r).includes(w));return{w,by:`${x.f.i_date||''} ${teamOf(x)||x.tech||''}`.trim()}})}
+function siteHint(){let rs=[];try{rs=records}catch(e){}const k=siteKey({f:data()});const dn=new Map();
+ const loc=sitesOf(rs.filter(r=>!r.sample&&siteKey(r)===k))[0];if(loc)siteDone(loc).forEach(d=>dn.set(d.w,d.by));
+ const ext=(M.sites||[]).find(x=>x.k===k);if(ext)(ext.done||[]).forEach(d=>{if(!dn.has(d.w))dn.set(d.w,d.by)});
+ const fb=(loc&&loc.fab)||(ext&&ext.fab)||null;if(fb){setv('struct_src',fb.src);setv('fab_status',fb.s)}
+ if(!dn.size&&!(fb&&fb.s!=='done'))return info('work','');document.querySelectorAll('[name=work]').forEach(x=>x.checked=!dn.has(x.value));drawSteps(false);
+ info('work',((dn.size?'इस साइट पर पहले हो चुका: '+[...dn].map(([w,b])=>wName(w)+' ('+b+')').join(', ')+' — बाकी काम पहले से चुन दिए हैं':'')+(fb&&fb.s!=='done'?' • स्ट्रक्चर फैब्रिकेशन: '+disp('fab_status',fb.s)+(fb.note?' ('+fb.note+')':''):'')).replace(/^ • /,''),true);saveDraft()}
+function drawOffice(){{const s=$('#tf'),cur=s.value,ts=teams();s.innerHTML='<option value="">सभी टीम</option>'+ts.map(t=>`<option${t===cur?' selected':''}>${esc(t)}</option>`).join('');s.hidden=!ts.length}
+ const q=$('#q').value.trim().toLowerCase(),now=new Date(),ym=today().slice(0,7),tf=$('#tf').value;
+ const all=records.filter(r=>!tf||teamOf(r)===tf);
+ const S0=sitesOf(records).filter(s=>!tf||s.v.some(r=>teamOf(r)===tf));
+ const list=S0.filter(s=>!q||s.v.some(r=>[r.f.c_name,r.tech,teamOf(r),r.f.c_cons,r.f.c_addr,r.f.cust_id,r.f.proj_id,r.f.p_serial,r.f.inv_serial,r.f.c_phone].join(' ').toLowerCase().includes(q)));
+ const tot=S0.reduce((s,x)=>s+x.kw,0),al=S0.filter(x=>x.alerts).length,open=S0.filter(x=>x.left.length).length;
+ $('#headline').textContent=S0.length?((open||al)?`${S0.length} साइट • ${open} जारी • ${al} में जाँच ज़रूरी`:`${S0.length} साइट, सभी पूरी और रीडिंग सामान्य`):'अभी कोई इंस्टॉलेशन नहीं';
+ $('#srcnote').textContent='सारा डेटा इसी डिवाइस में सेव है, इंटरनेट की ज़रूरत नहीं। समय-समय पर "पूरा बैकअप" लेते रहें।'+(all.some(r=>r.sample)?' (नमूना डेटा अभी दिख रहा है, यह सेव नहीं होता)':'');
+ $('#kpis').innerHTML=[[S0.length,'कुल साइट'],[tot.toFixed(1),'कुल क्षमता (kWp)'],[open,'जारी (अधूरी) साइट'],[al,'चेतावनी वाली साइट','al']].map(([v,l,c])=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`).join('');
+ const bt={};all.forEach(r=>bt[r.tech]=(bt[r.tech]||0)+kwOf(r));const mx=Math.max(1,...Object.values(bt));
+ const bars=o=>{const mx=Math.max(1,...Object.values(o));return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([t,v])=>`<div class="hb"><span>${esc(t)}</span><i style="width:${v/mx*100}%"></i><span class="num">${v.toFixed(1)}</span></div>`).join('')};
+ const bm={};all.forEach(r=>{const t=teamOf(r);if(t)bm[t]=(bm[t]||0)+kwOf(r)});
+ $('#bytech').innerHTML=(Object.keys(bt).length?((Object.keys(bm).length>1?'<p class="small" style="margin:0">टीम के हिसाब से</p>'+bars(bm)+'<p class="small" style="margin:14px 0 0">टेक्नीशियन के हिसाब से</p>':'')+bars(bt)):'<p class="small">अभी डेटा नहीं</p>');
+ const M=[['p_qty','पैनल','नग'],['inv_kw','इन्वर्टर क्षमता','kW'],['dc_cable','DC केबल','मी.'],['ac_cable','AC केबल','मी.'],['earth_cable','अर्थिंग केबल','मी.'],['la_cable','LA केबल','मी.'],['struct_kg','स्ट्रक्चर','kg'],['earth_kit','अर्थिंग किट','नग'],['mc4','MC4 जोड़ी','नग']];
+ $('#matsum').innerHTML=M.map(([k,l,u])=>`<tr><td>${l}</td><td class="num">${all.reduce((s,r)=>s+n(r.f[k]),0).toLocaleString('hi-IN')} ${u}</td></tr>`).join('');
+ $('#rows').innerHTML=list.length?list.map(s=>{const r=s.last;return `<tr><td class="num">${esc(s.date)}${s.v.length>1?`<br><span class="small">${s.v.length} विज़िट</span>`:''}</td><td class="num">${esc(r.f.cust_id||'–')}${r.f.proj_id?`<br><span class="small">${esc(r.f.proj_id)}</span>`:''}</td><td><b>${esc(r.f.c_name)}</b><br><span class="small">${esc(r.f.c_addr)}</span>${r.sample?' <span class="small">(नमूना)</span>':''}</td><td>${esc([...new Set(s.v.map(x=>x.tech))].join(', '))}${s.teams.length?`<br><span class="small">${esc(s.teams.join(', '))}</span>`:''}</td><td class="r num">${s.kw.toFixed(2)}</td><td>${s.left.length?`<span class="tag wn">जारी ${s.done.length}/${ALLW.length}</span>`:'<span class="tag ok">पूरी</span>'}${s.fab&&s.fab.s!=='done'?`<br><span class="small">स्ट्रक्चर फैब्रिकेशन: ${esc(disp('fab_status',s.fab.s))}</span>`:''}</td><td>${s.alerts?`<span class="tag bad">${s.alerts} चेतावनी</span>`:'<span class="tag ok">ठीक</span>'}</td><td class="r"><button class="btn s" data-site="${esc(s.k)}">देखें</button></td></tr>`}).join(''):`<tr><td colspan="8" class="empty">${all.length?'खोज से कोई एंट्री नहीं मिली':'अभी कोई रिपोर्ट नहीं। फ़ील्ड फ़ॉर्म भरें या टेक्नीशियन की भेजी फ़ाइल इम्पोर्ट करें।<br><button class="btn s" id="demo" style="margin-top:10px">नमूना डेटा देखें</button>'}</td></tr>`;
+ const d=$('#demo');if(d)d.onclick=()=>{records=DEMO.map(x=>({...x}));drawOffice()}}
+$('#q').oninput=drawOffice;$('#tf').onchange=drawOffice;
+$('#rows').onclick=e=>{const b=e.target.closest('[data-site]');if(b)siteDetail(b.dataset.site)};
+function siteDetail(k){const s=sitesOf(records).find(x=>x.k===k);if(!s)return;const r=s.last,dn=new Map(siteDone(s).map(d=>[d.w,d.by]));
+ const MK=['p_qty','dc_cable','ac_cable','earth_cable','struct_kg','earth_kit','la','acdb','dcdb','mc4','conduit'];
+ $('#dlg').innerHTML=`<div role="dialog" aria-label="साइट विवरण"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h2 style="margin:0;font-size:24px">${esc(r.f.c_name)}</h2><p class="small" style="margin:2px 0 0">${esc([r.f.cust_id,r.f.proj_id].filter(Boolean).join(' / '))} • ${s.kw.toFixed(2)} kWp • ${s.left.length?'<span class="tag wn">जारी</span>':'<span class="tag ok">पूरी</span>'}</p></div><button class="btn s" id="cls">बंद करें</button></div>
+ <h3>काम के चरण</h3>${ALLW.map(w=>`<div class="stg"><b>${dn.has(w)?'✓':'○'}</b><span>${esc(wName(w))} — <span class="small">${dn.has(w)?esc(dn.get(w)):(w==='st'&&s.fab&&s.fab.s!=='done'?esc('स्ट्रक्चर फैब्रिकेशन: '+disp('fab_status',s.fab.s)):'बाकी')}</span></span></div>`).join('')}
+ ${s.fab?`<div class="info${s.fab.s==='done'?'':' no'}" style="margin-top:8px">स्ट्रक्चर फैब्रिकेशन: ${esc(disp('struct_src',s.fab.src))} — ${esc(disp('fab_status',s.fab.s))} (${esc(s.fab.by)})${s.fab.note?'<br>'+esc(s.fab.note):''}</div>`:''}
+ ${s.v.flatMap(x=>(x.alerts||[]).map(a=>`<div class="alert">⚠ ${esc(x.f.i_date)}: ${esc(a)}</div>`)).join('')}
+ <h3>विज़िट (${s.v.length})</h3><div class="scroll"><table class="reg"><thead><tr><th>तारीख</th><th>टीम</th><th>टेक्नीशियन</th><th>काम</th><th class="r">पैनल</th><th></th></tr></thead><tbody>${s.v.map(x=>`<tr><td class="num">${esc(x.f.i_date)}</td><td>${esc(teamOf(x))}</td><td>${esc(x.tech)}</td><td>${esc(worksOf(x).map(wName).join(', '))}</td><td class="r num">${esc(x.f.p_qty||'–')}</td><td class="r"><button class="btn s" data-vid="${esc(x.id)}">खोलें</button></td></tr>`).join('')}</tbody></table></div>
+ <h3>कुल मटेरियल (सभी विज़िट)</h3><div class="kv">${MK.map(m=>[m,s.v.reduce((t,x)=>t+n(x.f[m]),0)]).filter(([m,v])=>v).map(([m,v])=>`<div><span>${esc(LABEL[m])}</span>${v}</div>`).join('')}</div></div>`;
+ $('#dlg').hidden=false;$('#cls').focus();$('#cls').onclick=()=>$('#dlg').hidden=true}
+function detail(r){if(!r)return;const kv=keys=>`<div class="kv">${keys.filter(k=>r.f[k]).map(k=>`<div><span>${esc(LABEL[k])}</span>${esc(disp(k,r.f[k]))}</div>`).join('')}</div>`;
+ const mv=n(r.f.m_voc);
+ $('#dlg').innerHTML=`<div role="dialog" aria-label="इंस्टॉलेशन विवरण"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h2 style="margin:0;font-size:24px">${esc(r.f.c_name)}</h2><p class="small" style="margin:2px 0 0">${r.f.cust_id?esc(r.f.cust_id)+(r.f.proj_id?' / '+esc(r.f.proj_id):'')+' • ':''}${esc(r.f.i_date)} • ${esc(r.tech)}${teamOf(r)?' ('+esc(teamOf(r))+')':''}${r.dev?' • '+esc(r.dev):''} • ${kwOf(r).toFixed(2)} kWp<br>${esc(worksOf(r).map(wName).join(', '))}</p></div><span style="display:flex;gap:8px"><button class="btn s" id="delr">हटाएँ</button><button class="btn s" id="cls">बंद करें</button></span></div>
+ ${(r.alerts||[]).map(a=>`<div class="alert">⚠ ${esc(a)}</div>`).join('')}
+ <h3>साइट</h3>${kv(F.s0.map(d=>d[0]).filter(k=>!['tech','team','work','cust_id','proj_id'].includes(k)))}<h3>मटेरियल</h3>${kv([...F.sst,...F.spm,...F.sdc,...F.sea].map(d=>d[0]))}
+ <h3>स्ट्रिंग रीडिंग</h3><table class="reg"><thead><tr><th>स्ट्रिंग</th><th class="r">पैनल</th><th class="r">अपेक्षित Voc</th><th class="r">मापा Voc</th><th class="r">Isc</th></tr></thead><tbody>${(r.strs||[]).map((s,i)=>`<tr><td>S${i+1}</td><td class="r num">${esc(s.n)}</td><td class="r num">${mv&&n(s.n)?(mv*n(s.n)).toFixed(0)+' V':'–'}</td><td class="r num">${esc(s.voc)} V</td><td class="r num">${esc(s.isc)} A</td></tr>`).join('')}</tbody></table>
+ <h3>टेस्टिंग</h3>${kv([...F.s2a,...F.s2b,...F.s3].map(d=>d[0]))}
+ ${r.photos?.length?`<h3>फ़ोटो</h3><div class="pics">${r.photos.filter(p=>/^data:image\//.test(p)).map(p=>`<figure><img src="${esc(p)}" alt="साइट फ़ोटो"></figure>`).join('')}</div>`:''}
+ ${r.sign&&/^data:image\//.test(r.sign)?`<h3>कस्टमर सिग्नेचर</h3><img class="sg" src="${esc(r.sign)}" alt="सिग्नेचर">`:''}</div>`;
+ $('#dlg').hidden=false;$('#cls').focus();$('#cls').onclick=()=>$('#dlg').hidden=true;
+ $('#delr').onclick=async()=>{if(r.sample){records=records.filter(x=>x!==r);$('#dlg').hidden=true;drawOffice();return}
+  if(!confirm(`${r.f.c_name} की रिपोर्ट इस डिवाइस से हमेशा के लिए हटाएँ?`+(r.sent?'':'\n(यह अभी ऑफिस नहीं भेजी गई है!)')))return;await IDB.del(r.id);$('#dlg').hidden=true;await reload()}}
+$('#dlg').onclick=e=>{if(e.target.id==='dlg'){$('#dlg').hidden=true;return}const b=e.target.closest('[data-vid]');if(b)detail(records.find(r=>r.id===b.dataset.vid))};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=true});
+
+function csv(){const keys=['cust_id','proj_id','i_date','tech','team','work',...F.s0.map(d=>d[0]).filter(k=>!['tech','team','work','i_date','cust_id','proj_id'].includes(k)),...F.sst.map(d=>d[0]),...F.spm.map(d=>d[0]),...F.sdc.map(d=>d[0]),...F.sea.map(d=>d[0]),...F.s2a.map(d=>d[0]),...F.s2b.map(d=>d[0]),...F.s3.map(d=>d[0])];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const EN={cust_id:'Customer ID',proj_id:'Project ID',i_date:'Installation Date',tech:'Technician',team:'Team',work:'Work Done'};const head=[...keys.map(k=>EN[k]||LABEL[k].split(' — ')[0]),'कुल kWp','स्ट्रिंग (पैनल/Voc/Isc)','चेतावनी','Report ID','Device'];
+ return '﻿'+[head.map(q).join(','),...records.map(r=>[...keys.map(k=>k==='tech'?r.tech:k==='team'?teamOf(r):k==='work'?worksOf(r).map(wName).join('; '):disp(k,r.f[k])),kwOf(r).toFixed(2),(r.strs||[]).map((s,i)=>`S${i+1}: ${s.n}/${s.voc}V/${s.isc}A`).join('; '),(r.alerts||[]).join('; '),r.id,r.dev||''].map(q).join(','))].join('\r\n')}
+$('#csv').onclick=async()=>{await saveFile(`solar-installations-${today()}.csv`,csv(),'text/csv');$('#csvmsg').textContent='CSV फ़ाइल तैयार है; Excel में खोलें।'};
+
+$('#scsv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Customer ID','Project ID','Customer','Installation Date','Technician','Team','Item','Make','Model','Serial No','Report ID']];
+ records.filter(r=>!r.sample).forEach(r=>{const b=[r.f.cust_id,r.f.proj_id,r.f.c_name,r.f.i_date,r.tech,teamOf(r)];String(r.f.p_serial||'').split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(s=>rows.push([...b,'Module',r.f.p_make,r.f.p_model,s,r.id]));if(r.f.inv_serial)rows.push([...b,'Inverter',r.f.inv_make,r.f.inv_model,r.f.inv_serial,r.id])});
+ await saveFile(`solar-serial-numbers-${today()}.csv`,'﻿'+rows.map(x=>x.map(q).join(',')).join('\r\n'),'text/csv');$('#csvmsg').textContent=`${rows.length-1} सीरियल नंबर की CSV तैयार है।`};
+
+/* ---------- master data office UI ---------- */
+function drawMaster(){const s=$('#msum');if(!s)return;$('#tlist').innerHTML=M.techs.map((t,i)=>`<tr><td>${esc(t.name)}</td><td>${esc(t.team)}</td><td>${esc(t.phone)}</td><td><span style="display:flex;gap:6px"><button class="btn s" type="button" data-ted="${i}">संपादित</button><button class="btn s" type="button" data-tdel="${i}">हटाएँ</button></span></td></tr>`).join('')||'<tr><td colspan="4" class="small">अभी कोई टेक्नीशियन नहीं — ऊपर नाम और टीम भरें</td></tr>';s.textContent=`— ${M.techs.length} टेक्नीशियन, ${M.customers.length} कस्टमर, ${M.projects.length} प्रोजेक्ट, ${M.modules.length} मॉड्यूल, ${M.inverters.length} इन्वर्टर`+(M.updated?` • अपडेट ${new Date(M.updated).toLocaleDateString('hi-IN')}`:'');
+ const del=(t,i)=>`<span style="display:flex;gap:6px"><button class="btn s" type="button" data-ed="${t}" data-i="${i}">संपादित</button><button class="btn s" type="button" data-del="${t}" data-i="${i}">हटाएँ</button></span>`;
+ $('#mlist').innerHTML=M.modules.map((m,i)=>`<tr><td>${esc(m.make)}</td><td>${esc(m.model)}</td><td class="num">${esc(m.wp)}</td><td>${esc(m.type)}</td><td class="num">${esc(m.voc)}</td><td class="num">${esc(m.isc)}</td><td class="num">${esc(m.vmp||'')}</td><td class="num">${esc(m.imp||'')}</td><td>${m.src==='field'?'<span class="small">फ़ील्ड से</span> ':''}${del('m',i)}</td></tr>`).join('')||'<tr><td colspan="9" class="small">अभी कोई मॉड्यूल नहीं — ऊपर भरें या टेम्पलेट CSV इम्पोर्ट करें</td></tr>';
+ $('#vlist').innerHTML=M.inverters.map((v,i)=>`<tr><td>${esc(v.make)}</td><td>${esc(v.model)}</td><td class="num">${esc(v.kw)}</td><td class="num">${esc(v.maxdc)}</td><td>${esc(v.mppt||'')}</td><td>${v.src==='field'?'<span class="small">फ़ील्ड से</span> ':''}${del('v',i)}</td></tr>`).join('')||'<tr><td colspan="6" class="small">अभी कोई इन्वर्टर नहीं</td></tr>'}
+const NUMK=['wp','voc','isc','vmp','imp','kw','maxdc'];
+let ED={m:-1,v:-1};
+function libMsg(t){$('#csvmsg').textContent=t}
+function setEdit(t,i){ED[t]=i;const box=$(t==='m'?'#mf':'#vf'),btn=$(t==='m'?'#maddm':'#maddv'),cn=$(t==='m'?'#mcan':'#vcan');
+ if(i<0){box.querySelectorAll('input').forEach(el=>el.value='');btn.textContent='जोड़ें';cn.hidden=true;box.style.outline='';return}
+ const o=(t==='m'?M.modules:M.inverters)[i];box.querySelectorAll('[data-k]').forEach(el=>el.value=o[el.dataset.k]??'');btn.textContent='अपडेट करें';cn.hidden=false;box.style.outline='2px solid var(--sun)';libMsg('संपादन चल रहा है: '+dkey(o));box.querySelector('input').focus()}
+function addLib(t,req){const box=$(t==='m'?'#mf':'#vf'),list=t==='m'?M.modules:M.inverters,o={};box.querySelectorAll('[data-k]').forEach(el=>{o[el.dataset.k]=NUMK.includes(el.dataset.k)?(el.value===''?'':n(el.value)):el.value.trim()});
+ if(req.some(k=>!o[k])){libMsg('तारांकित (*) मान भरें');return}
+ const same=list.findIndex((x,j)=>j!==ED[t]&&ukey(x)===ukey(o));if(same>=0){libMsg('यह मॉडल (इसी वॉट/kW के साथ) पहले से लाइब्रेरी में है — बदलने के लिए उसकी लाइन में "संपादित" दबाएँ');return}
+ if(ED[t]>=0){list[ED[t]]=o;libMsg('अपडेट किया गया: '+dkey(o))}else{list.push(o);libMsg('लाइब्रेरी में जोड़ा गया: '+dkey(o))}
+ setEdit(t,-1);saveM()}
+let TED=-1;
+function setTEdit(i){TED=i;const box=$('#tfm');if(i<0){box.querySelectorAll('input').forEach(el=>el.value='');$('#tadd').textContent='जोड़ें';$('#tcan').hidden=true;box.style.outline='';return}
+ const o=M.techs[i];box.querySelectorAll('[data-k]').forEach(el=>el.value=o[el.dataset.k]??'');$('#tadd').textContent='अपडेट करें';$('#tcan').hidden=false;box.style.outline='2px solid var(--sun)';$('#csvmsg').textContent='संपादन चल रहा है: '+o.name}
+$('#tadd').onclick=()=>{const o={};$('#tfm').querySelectorAll('[data-k]').forEach(el=>o[el.dataset.k]=el.value.trim());if(!o.name||!o.team){$('#csvmsg').textContent='नाम और टीम दोनों भरें';return}
+ const same=M.techs.findIndex((x,j)=>j!==TED&&x.name.toLowerCase()===o.name.toLowerCase());if(same>=0){$('#csvmsg').textContent='यह नाम पहले से सूची में है — बदलने के लिए उसकी लाइन में "संपादित" दबाएँ';return}
+ if(TED>=0){M.techs[TED]=o;$('#csvmsg').textContent='अपडेट किया गया: '+o.name+' ('+o.team+')'}else{M.techs.push(o);$('#csvmsg').textContent='जोड़ा गया: '+o.name+' ('+o.team+')'}setTEdit(-1);saveM();drawOffice()};
+$('#tcan').onclick=()=>{setTEdit(-1);$('#csvmsg').textContent=''};
+$('#tlist').addEventListener('click',e=>{const ed=e.target.closest('[data-ted]');if(ed){setTEdit(+ed.dataset.ted);return}const d=e.target.closest('[data-tdel]');if(!d)return;const i=+d.dataset.tdel;if(!confirm('सूची से हटाएँ: '+M.techs[i].name+'?'))return;M.techs.splice(i,1);if(TED===i)setTEdit(-1);else if(TED>i)TED--;saveM();drawOffice()});
+$('#maddm').onclick=()=>addLib('m',['make','model','wp','voc','isc']);
+$('#maddv').onclick=()=>addLib('v',['make','model','kw','maxdc']);
+$('#mcan').onclick=()=>{setEdit('m',-1);libMsg('')};$('#vcan').onclick=()=>{setEdit('v',-1);libMsg('')};
+$('#mbox').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if(ed){setEdit(ed.dataset.ed,+ed.dataset.i);return}
+ const b=e.target.closest('[data-del]');if(!b)return;const t=b.dataset.del,list=t==='m'?M.modules:M.inverters,i=+b.dataset.i;if(!confirm('लाइब्रेरी से हटाएँ: '+dkey(list[i])+'?'))return;list.splice(i,1);if(ED[t]===i)setEdit(t,-1);else if(ED[t]>i)ED[t]--;saveM()});
+$('#mexp').onclick=async()=>{const r=await saveFile(`solar-team-master-${today()}.json`,JSON.stringify({app:'solar-team-master',v:1,exported:Date.now(),customers:M.customers,projects:M.projects,modules:M.modules,inverters:M.inverters,techs:M.techs,sites:sitesOf(records.filter(r=>!r.sample)).map(s=>({k:s.k,done:siteDone(s),fab:s.fab}))}),'application/json');if(r!=='cancel')$('#csvmsg').textContent='टीम मास्टर फ़ाइल तैयार है — टेक्नीशियन इसे अपने ऐप में "इम्पोर्ट" करें।'};
+$('#mtpl').onclick=()=>saveFile('module-inverter-library-template.csv','﻿Item,Make,Model,Wp,Type,Voc,Isc,Vmp,Imp,kW,Max DC V,MPPT\r\nModule,ABC Solar,ABC-550-TOPCon,550,TOPCon,49.6,14.1,41.6,13.2,,,\r\nInverter,XYZ Power,XYZ-5K,,,,,,,5,600,90-550\r\n','text/csv');
+
+/* ---------- import helpers ---------- */
+function csvArr(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','||ch==';'||ch=='\t'){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))R.push(r);r=[]}else c+=ch}if(c||r.length){r.push(c);if(r.some(x=>x.trim()))R.push(r)}return R}
+function csvObjs(t){const a=csvArr(t.replace(/^﻿/,''));const hi=a.findIndex(r=>r.filter(v=>v.trim()).length>=2);if(hi<0)return[];const H=a[hi].map(v=>v.trim());return a.slice(hi+1).map(r=>Object.fromEntries(H.map((k,i)=>[k,String(r[i]??'').trim()])))}
+const pk=(o,re)=>{const k=Object.keys(o).find(k=>re.test(k));return k===undefined?'':o[k]};
+function mergeCust(cs,ps,from){let a=0;const map=new Map(M.customers.map(c=>[c.id,c]));(cs||[]).forEach(c=>{if(c&&c.id&&(c.name||c.phone)){if(!map.has(c.id))a++;map.set(String(c.id),{id:String(c.id),name:c.name||'',phone:c.phone||'',addr:c.addr||'',city:c.city||'',state:c.state||'',pin:c.pin||'',consumer:c.consumer||'',meter:c.meter||'',discom:c.discom||'',kw:c.kw||'',status:c.status||''})}});
+ M.customers=[...map.values()].sort((x,y)=>String(x.id).localeCompare(String(y.id)));
+ if(ps){const pm=new Map(M.projects.map(p=>[p.id,p]));ps.forEach(p=>{if(p&&p.id&&p.cid)pm.set(String(p.id),{id:String(p.id),cid:String(p.cid),kw:p.kw||'',stage:p.stage||''})});M.projects=[...pm.values()].sort((x,y)=>String(x.id).localeCompare(String(y.id)))}
+ if(from)M.custFrom=from;return a}
+function mergeLib(mods,invs){let a=0;(mods||[]).forEach(m=>{if(!m||!m.make||!m.model||!n(m.voc))return;const o={make:String(m.make),model:String(m.model),wp:n(m.wp),type:m.type||'',voc:n(m.voc),isc:n(m.isc),vmp:m.vmp?n(m.vmp):'',imp:m.imp?n(m.imp):''};const i=M.modules.findIndex(x=>ukey(x)===ukey(o));if(i>=0)M.modules[i]=o;else{M.modules.push(o);a++}});
+ (invs||[]).forEach(v=>{if(!v||!v.make||!v.model)return;const o={make:String(v.make),model:String(v.model),kw:n(v.kw),maxdc:n(v.maxdc),mppt:v.mppt||''};const i=M.inverters.findIndex(x=>ukey(x)===ukey(o));if(i>=0)M.inverters[i]=o;else{M.inverters.push(o);a++}});return a}
+async function importCSV(text){const R=csvObjs(text);if(!R.length)return 'CSV खाली है';const H=Object.keys(R[0]).join('|');
+ if(/customer\s*id/i.test(H)){const cs=R.map(o=>({id:pk(o,/customer\s*id/i),name:pk(o,/customer\s*name|^name$/i),phone:pk(o,/mobile|phone/i),addr:pk(o,/^address/i),city:pk(o,/^city/i),state:pk(o,/^state/i),pin:pk(o,/pin/i),discom:pk(o,/discom/i),consumer:pk(o,/consumer/i),meter:pk(o,/meter/i),kw:pk(o,/required.*kw|capacity/i),status:pk(o,/^status/i)}));
+  const ps=/project\s*id/i.test(H)?R.map(o=>({id:pk(o,/project\s*id/i),cid:pk(o,/customer\s*id/i),kw:pk(o,/capacity|kw/i),stage:pk(o,/stage/i)})).filter(p=>p.id):null;
+  if(ps&&!R.some(o=>pk(o,/customer\s*name|^name$/i))){mergeCust([],ps);return `${ps.length} प्रोजेक्ट जोड़े/अपडेट हुए`}
+  const a=mergeCust(cs,ps,'CSV');return `कस्टमर मास्टर: ${a} नए, कुल ${M.customers.length} कस्टमर`}
+ if(/voc|max\s*dc/i.test(H)){const mods=[],invs=[];R.forEach(o=>{const it=pk(o,/^item/i);const g=re=>pk(o,re);
+  if(/inv/i.test(it)||(!g(/^voc/i)&&g(/max\s*dc/i)))invs.push({make:g(/^make/i),model:g(/^model/i),kw:g(/^kw/i),maxdc:g(/max\s*dc/i),mppt:g(/mppt/i)});else mods.push({make:g(/^make/i),model:g(/^model/i),wp:g(/^wp|watt/i),type:g(/^type/i),voc:g(/^voc/i),isc:g(/^isc/i),vmp:g(/^vmp/i),imp:g(/^imp/i)})});
+  const a=mergeLib(mods,invs);return `लाइब्रेरी: ${a} नए मॉडल जुड़े`}
+ return 'इस CSV का फ़ॉर्मेट पहचाना नहीं गया (Customer ID या Voc कॉलम चाहिए)'}
+
+
+/* ---------- Excel (.xlsx) reader, built in, works offline ---------- */
+async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+ const cnt=dv.getUint16(e+10,true);let q=dv.getUint32(e+16,true);const files={};
+ for(let i=0;i<cnt;i++){if(dv.getUint32(q,true)!==0x02014b50)break;const m=dv.getUint16(q+10,true),csz=dv.getUint32(q+20,true),nl=dv.getUint16(q+28,true),xl=dv.getUint16(q+30,true),cl=dv.getUint16(q+32,true),off=dv.getUint32(q+42,true);files[td.decode(u8.subarray(q+46,q+46+nl)).replace(/^\//,'')]={m,csz,off};q+=46+nl+xl+cl}
+ return async name=>{const f=files[name.replace(/^\//,'')];if(!f)return null;const s=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),data=u8.slice(s,s+f.csz);
+  if(f.m===0)return td.decode(data);if(f.m!==8)throw new Error('zip method');const out=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return td.decode(out)}}
+const xdoc=t=>new DOMParser().parseFromString(t,'application/xml');
+const tags=(el,n)=>[...el.getElementsByTagNameNS('*',n)];
+const rid=el=>{for(const a of el.attributes)if(/(^|:)id$/.test(a.name)&&a.name!=='sheetId')return a.value;return ''};
+async function readXlsx(buf){const get=await unzip(buf);const wb=await get('xl/workbook.xml');if(!wb)throw new Error('wb');
+ const relT=await get('xl/_rels/workbook.xml.rels'),rel={};if(relT)tags(xdoc(relT),'Relationship').forEach(r=>rel[r.getAttribute('Id')]=r.getAttribute('Target'));
+ const ssT=await get('xl/sharedStrings.xml'),ss=ssT?tags(xdoc(ssT),'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
+ const out=[];for(const sh of tags(xdoc(wb),'sheet')){let tg=rel[rid(sh)]||'';if(!tg)continue;tg=tg.startsWith('/')?tg.slice(1):'xl/'+tg.replace(/^\.\//,'');const x=await get(tg);if(!x)continue;
+  const rows=[];tags(xdoc(x),'row').forEach(r=>{const row=[];tags(r,'c').forEach((c,i)=>{const ref=c.getAttribute('r')||'';let col=i;const mm=ref.match(/^[A-Z]+/);if(mm){col=0;for(const ch of mm[0])col=col*26+ch.charCodeAt(0)-64;col--}
+   const t=c.getAttribute('t'),v=tags(c,'v')[0];let val='';if(t==='s')val=ss[+(v&&v.textContent)]??'';else if(t==='inlineStr')val=tags(c,'t').map(z=>z.textContent).join('');else val=v?v.textContent:'';row[col]=val});
+   rows.push(Array.from(row,v=>v??''))});out.push([sh.getAttribute('name')||'',rows])}return out}
+const toCSV=rows=>rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+async function importXlsx(file){if(/\.xls$/i.test(file.name))return 'पुरानी .xls फ़ाइल नहीं पढ़ी जा सकती — Excel में "Save As" से .xlsx या CSV में सेव करें';let sheets;try{sheets=await readXlsx(await file.arrayBuffer())}catch(e){return 'Excel फ़ाइल पढ़ी नहीं जा सकी'}
+ const use=sheets.filter(([n,r])=>!/quot/i.test(n)&&r.length>1);if(!use.length)return 'Excel फ़ाइल में कोई काम की शीट नहीं मिली';
+ use.sort((a,b)=>/project/i.test(a[0])-/project/i.test(b[0]));const msgs=[];for(const [n,r] of use)msgs.push(await importCSV(toCSV(r)));return msgs.join(' • ')}
+
+/* ---------- tabs ---------- */
+function tab(o){$('#tb-field').setAttribute('aria-selected',!o);$('#tb-office').setAttribute('aria-selected',o);$('#v-field').hidden=o;$('#v-office').hidden=!o;$('#bar').style.display=o?'none':'';if(o)drawOffice();try{if(location.hash!==(o?'#office':'#field'))history.replaceState(null,'',o?'#office':'#field')}catch(e){}}
+$('#tb-field').onclick=()=>tab(false);$('#tb-office').onclick=()=>tab(true);
+addEventListener('hashchange',()=>tab(location.hash==='#office'));
+
+drawSteps();tab(location.hash==='#office');
+IDB.open().then(reload);drawMaster();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if(/^https?:$/.test(location.protocol)){const lg=$('#lang');if(lg)lg.hidden=false;if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}}
+}
+</script>
+</body>
+</html>
