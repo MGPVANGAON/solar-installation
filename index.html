@@ -139,6 +139,8 @@ label.f b{color:var(--bad)}
 .chk.ok{background:var(--okBg);color:var(--ok)}.chk.bad{background:var(--badBg);color:var(--bad)}.chk.na{color:var(--mut);padding-left:0}
 @media(max-width:480px){.st{grid-template-columns:2em minmax(0,1fr) minmax(0,1fr) 36px}.st .f:nth-of-type(1){grid-column:2/-2}.st .x{grid-row:1;grid-column:4}}
 .info{padding:10px 12px;border-radius:10px;background:var(--okBg);color:var(--ok);font-size:14px}
+.rcv{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.rcvf{flex-basis:100%;display:grid;gap:8px;padding:8px 0}
+.info.bad{background:var(--badBg);color:var(--bad);font-weight:600}
 .info.no{background:var(--warnBg);color:var(--ink)}
 .inrow{display:flex;gap:8px}.inrow input{flex:1}
 .sbtn{flex:none;min-width:48px;min-height:46px;border-radius:10px;border:1.5px solid var(--blue);background:var(--blueBg);color:var(--blue);font-weight:600;cursor:pointer;padding:0 12px}
@@ -198,6 +200,9 @@ details.box summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32p
     <summary>Master data — customers, module & inverter library <span class="small" id="msum"></span></summary>
     <p class="small">1) In the Customer Master Database, export "Full backup (JSON)" (or save "Customer master (full Excel)" as CSV) and bring it in with the <b>Import</b> button below. 2) Enter each module and inverter datasheet once here (or fill the template CSV and import it). 3) Use "Send team master file" to share all of this with every technician; they import it into their own app.</p>
     <div class="tools" style="margin:8px 0"><button class="btn p" id="mexp" style="flex:none">Send team master file</button><button class="btn" id="mtpl">Library template CSV</button></div>
+    <h3 style="margin:16px 0 0;font-size:16px">Project approval & material dispatch</h3><p class="small" style="margin:4px 0 0">Installation can start only after approval is received and material is dispatched. A Customer Master stage of "Material dispatch" or later counts as approved, and "Installation" or later as dispatched. A tick set here by hand overrides the stage. After changes, send the Team master file.</p>
+    <div class="tools" style="margin:8px 0"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="gateOn" style="width:20px;height:20px"> Block installation without approval and dispatch</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="recvOn" style="width:20px;height:20px"> Team may receive material itself (with challan number and photo)</label><input id="gq" type="search" placeholder="Search project, customer or code" style="flex:1;min-width:180px;min-height:42px;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gall"> Show completed projects too</label></div>
+    <div class="scroll"><table class="lib" id="gtab"><thead><tr><th>Project</th><th>Customer</th><th>Stage</th><th>Approval</th><th>Date / approval no.</th><th>Dispatch (by material)</th><th>Date / challan no.</th></tr></thead><tbody id="glist"></tbody></table></div>
     <h3 style="margin:16px 0 0;font-size:16px">Teams & technicians</h3><p class="small" style="margin:4px 0 0">Enter each technician and their team once here. In the field, picking the name fills the team, and the dashboard can be viewed team by team.</p>
     <div class="lf" id="tfm"><input data-k="name" placeholder="Technician name*"><input data-k="team" placeholder="Team*" list="dl-team"><input data-k="phone" placeholder="Mobile"><button class="btn" type="button" id="tadd">Add</button><button class="btn" type="button" id="tcan" hidden>Cancel</button></div>
     <div class="scroll"><table class="lib"><thead><tr><th>Technician</th><th>Team</th><th>Mobile</th><th></th></tr></thead><tbody id="tlist"></tbody></table></div>
@@ -248,7 +253,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 
 const TECHS=[];
 const F={
-s0:[['tech','Technician name','tech',1],['team','Team (fills in when technician is chosen)','pick:dl-team'],['work','Work done in this visit','checks',1],['i_date','Installation date','date',1],['cust_id','Customer code (CUS-…) — details fill in when selected','pick:dl-cust'],['proj_id','Project ID (PRJ-…)','pick:dl-proj'],['c_name','Customer name','text',1],['c_phone','Mobile number','tel',1],['c_cons','Consumer / K number','text'],['c_meter','Meter number','text'],['discom','DISCOM','text'],['c_addr','Address','area',1],['c_loc','Location (Google Maps link / village)','text'],['sys_type','System type','sel:On-grid|Hybrid|Off-grid'],['sys_kw','System size (kW)','num',1]],
+s0:[['tech','Technician name','tech',1],['team','Team (fills in when technician is chosen)','pick:dl-team'],['i_date','Installation date','date',1],['cust_id','Customer code (CUS-…) — details fill in when selected','pick:dl-cust'],['proj_id','Project ID (PRJ-…)','pick:dl-proj'],['work','Work done in this visit','checks',1],['c_name','Customer name','text',1],['c_phone','Mobile number','tel',1],['c_cons','Consumer / K number','text'],['c_meter','Meter number','text'],['discom','DISCOM','text'],['c_addr','Address','area',1],['c_loc','Location (Google Maps link / village)','text'],['sys_type','System type','sel:On-grid|Hybrid|Off-grid'],['sys_kw','System size (kW)','num',1]],
 sst:[['struct','Structure','sel:GI|Hot-dip GI|Aluminium|MS painted'],['struct_kg','Structure weight (kg)','num'],['struct_src','Structure source','selv:ready=Ready-made (factory)|site=Fabricated at site|custom=Customised (with changes)'],['fab_status','Fabrication / customisation status','selv:na=Not applicable|notstarted=Not started|progress=In progress|done=Completed'],['fab_note','Fabrication details (size, height, changes, work left)','area']],
 spm:[['p_model','Module model — datasheet fills in when selected','pick:dl-mod'],['p_make','Panel make','text',1],['p_type','Panel type','sel:Mono PERC|TOPCon|Bifacial|HJT|Poly'],['p_watt','Panel watt (Wp)','num',1],['p_qty','Number of panels','num',1],['p_serial','Panel serial numbers (one per line)','areascan']],
 sdc:[['inv_model','Inverter model — details fill in when selected','pick:dl-inv'],['inv_make','Inverter make','text',1],['inv_kw','Inverter capacity (kW)','num',1],['inv_serial','Inverter serial number','scan',1],['dc_cable','DC cable (m)','num'],['ac_cable','AC cable (m)','num'],['acdb','ACDB (qty)','num'],['dcdb','DCDB (qty)','num'],['mc4','MC4 connectors (pairs)','num'],['conduit','Conduit / pipe (m)','num'],['net_meter','Net meter','sel:Installed|Applied|Pending']],
@@ -272,6 +277,7 @@ const field=([k,l,t,r])=>{if(t==='checks')return `<fieldset class="works w"><leg
  const ty=t==='num'?'number" inputmode="decimal" step="any':t;return lab+`<input id="i-${k}" name="${k}" type="${ty}"${r?' required':''}></label>`};
 for(const s in F)$('#'+s).innerHTML=F[s].map(field).join('');
 document.body.insertAdjacentHTML('beforeend','<datalist id="dl-cust"></datalist><datalist id="dl-proj"></datalist><datalist id="dl-mod"></datalist><datalist id="dl-inv"></datalist><datalist id="dl-team"></datalist>');
+$('#info-proj_id').insertAdjacentHTML('afterend','<div class="info w" id="info-gate" hidden></div>');
 $('#i-c_loc').insertAdjacentHTML('afterend','<button type="button" class="btn s" id="gps" style="margin-top:4px">📍 Get my location</button>');
 $('#gps').onclick=()=>{const b=$('#gps');if(!navigator.geolocation){b.textContent='Location not available on this phone';return}b.textContent='Finding location…';
  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude.toFixed(6),lo=p.coords.longitude.toFixed(6);$('#i-c_loc').value='https://maps.google.com/?q='+la+','+lo;b.textContent='📍 Location found ✓ (±'+Math.round(p.coords.accuracy)+' m)';saveDraft()},
@@ -294,12 +300,13 @@ function drawSteps(scroll){const fl=flow();if(step>=fl.length)step=fl.length-1;c
  const tc=hasW('tc');$('#signwrap').hidden=!tc;$('#signote').hidden=tc;
  $('#prev').style.visibility=step?'visible':'hidden';$('#next').textContent=cur==='fin'?'Submit ✓':'Next';if(cur==='fin')review();if(scroll!==false)scrollTo({top:0})}
 function valid(i){const code=flow()[i],sec=SEC[code];let ok=true;sec.querySelectorAll('[required]').forEach(el=>{const bad=!el.value.trim();el.classList.toggle('err',bad);if(bad&&ok){el.focus();ok=false}});
+ if(code==='site'){const gc=showGate();if(gc&&!gc.ok){ok=false;$('#info-gate').scrollIntoView({block:'center'})}}
  if(code==='site'&&!curWork().length){ok=false;info('work','Pick at least one task',false)}
  if(code==='tc'&&!strs.some(s=>n(s.voc))){ok=false;$('#strs').insertAdjacentHTML('afterbegin','<div class="alert">Enter the Voc reading of at least one string</div>')}return ok}
 $('#steps').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=+b.dataset.go;if(g<step||[...Array(g).keys()].every(valid)){step=g;drawSteps()}};
 $('#prev').onclick=()=>{if(step){step--;drawSteps()}};
 $('#next').onclick=()=>{const fl=flow();if(step<fl.length-1){if(valid(step)){step++;drawSteps()}}else submit()};
-$('#frm').addEventListener('change',e=>{if(e.target.name==='work'){info('work','');drawSteps(false);saveDraft()}
+$('#frm').addEventListener('change',e=>{if(e.target.name==='work'){info('work','');drawSteps(false);showGate();saveDraft()}
  if(e.target.name==='struct_src'){const fs=$('#i-fab_status');if(e.target.value==='ready')fs.value='na';else if(fs.value==='na')fs.value='progress';saveDraft()}});
 $('#frm').addEventListener('input',e=>{e.target.classList.remove('err');kwCalc();if(e.target.id==='i-p_serial'||e.target.id==='i-p_qty')serialCount();saveDraft()});
 
@@ -309,7 +316,7 @@ function kwCalc(){const kw=n($('#i-p_watt').value)*n($('#i-p_qty').value)/1000,s
 
 
 /* ---------- master data: customers, projects, module & inverter library ---------- */
-let M=Object.assign({techs:[],customers:[],projects:[],modules:[],inverters:[],updated:0,custFrom:''},ls.get('sr_master',{}));
+let M=Object.assign({gates:{},techs:[],customers:[],projects:[],modules:[],inverters:[],updated:0,custFrom:''},ls.get('sr_master',{}));
 const digits=v=>String(v||'').replace(/\D/g,'').slice(-10);
 const mkey=x=>(String(x.make||'').trim()+' '+String(x.model||'').trim()).trim();
 const DEV=(()=>{let d=ls.get('sr_dev','');if(!d){d='D-'+Math.random().toString(36).slice(2,6).toUpperCase();ls.set('sr_dev',d)}return d})();
@@ -317,6 +324,41 @@ const techOf=nm=>(M.techs||[]).find(t=>t.name.trim().toLowerCase()===String(nm||
 const teamOf=r=>r.team||(r.f&&r.f.team)||(techOf(r.tech)||{}).team||'';
 const teams=()=>{let rs=[];try{rs=records}catch(e){}return[...new Set([...(M.techs||[]).map(t=>t.team),...rs.map(teamOf)].filter(Boolean))].sort()};
 function mergeTechs(list){(list||[]).forEach(t=>{if(!t||!t.name)return;const o={name:String(t.name).trim(),team:String(t.team||'').trim(),phone:String(t.phone||'').trim()},i=M.techs.findIndex(x=>x.name.toLowerCase()===o.name.toLowerCase());if(i>=0)M.techs[i]=o;else M.techs.push(o)})}
+const STG=['accepted','site survey','registration / application','material dispatch','installation','inspection & net metering','commissioned','subsidy received'];
+const stIdx=s=>STG.indexOf(String(s||'').trim().toLowerCase());
+const DCATS=[['st','Structure'],['pm','Modules'],['dc','Inverter/cables'],['ea','Earthing/LA']];
+let RECV={};
+const recvOn=()=>M.recvOn!==false;
+function gateOf(pid){const P=String(pid||'').trim().toUpperCase();const p=M.projects.find(x=>String(x.id).toUpperCase()===P);const id=p?p.id:P;const g=(M.gates||{})[id]||{};const i=p?stIdx(p.stage):-1;
+ const base=g.disp!==undefined?!!g.disp:i>=4,d={},r={},ok={};DCATS.forEach(([c])=>{d[c]=g['d_'+c]!==undefined?!!g['d_'+c]:base;r[c]=g['r_'+c]||(RECV[c]&&String(RECV[c].pid).toUpperCase()===P?RECV[c]:null);ok[c]=d[c]||!!r[c]});
+ return {id,p,known:!!p||!!(M.gates||{})[id],stage:p?p.stage||'':'',appr:g.appr!==undefined?!!g.appr:i>=3,d,r,ok,dispAll:DCATS.every(([c])=>ok[c]),dispAny:DCATS.some(([c])=>ok[c]),apprDate:g.apprDate||'',apprRef:g.apprRef||'',dispDate:g.dispDate||'',dispRef:g.dispRef||''}}
+const gateOn=()=>M.gateOn!==false;
+const workOk=(g,w)=>w==='tc'?g.dispAll:!!g.ok[w];
+function gateState(){const pid=($('#i-proj_id')||{}).value||'';if(!gateOn())return{on:false};if(!pid.trim())return{on:true,block:'No Project ID chosen — installation cannot start without the approval and dispatch check'};
+ const g=gateOf(pid);if(!g.known)return{on:true,block:'This project is not in the master — ask the office for a new Team master file'};if(!g.appr)return{on:true,g,block:'✗ Installation approval not received — do not start work, contact the office'+(g.stage?' (Stage: '+g.stage+')':'')};
+ if(!g.dispAny)return{on:true,g,block:(recvOn()?'✗ No material dispatched yet. If the team received material itself, record it below':'✗ No material dispatched yet — do not start work, contact the office')+(g.stage?' (Stage: '+g.stage+')':'')};return{on:true,g}}
+function gateCheck(){const s=gateState();if(!s.on)return{ok:true,msg:''};if(s.block)return{ok:false,msg:s.block};
+ const g=s.g,bad=curWork().filter(w=>!workOk(g,w));
+ const det='Approval ✓'+(g.apprRef?' ('+g.apprRef+')':'')+' • Dispatch: '+DCATS.map(([c,x])=>x+' '+(g.d[c]?'✓':g.r[c]?'✓ received':'✗')).join(', ')+(g.dispRef?' ('+g.dispRef+')':'');
+ if(bad.length)return{ok:false,msg:'✗ '+bad.map(wName).join(', ')+' (material not dispatched) — '+det};
+ return{ok:true,msg:(g.dispAll?'✓ Installation allowed':'✓ Only the tasks whose material is dispatched or received are allowed')+' — '+det}}
+function drawRecv(s){let box=$('#recvbox');if(!box){$('#info-gate').insertAdjacentHTML('afterend','<div class="w" id="recvbox"></div>');box=$('#recvbox')}
+ if(!s.on||!s.g||!s.g.appr||!recvOn()){box.innerHTML='';return}const g=s.g;
+ box.innerHTML=DCATS.filter(([c])=>!g.d[c]).map(([c,x])=>{const r=g.r[c];return `<div class="rcv" data-c="${c}"><b>${esc(x)}</b> ${r?`<span class="tag ok">✓ Received by team</span> <span class="small">${esc([r.src,r.ref,r.by,r.date].filter(Boolean).join(' • '))}</span>${RECV[c]?` <button type="button" class="btn s" data-undo="${c}">Remove</button>`:''}`:`<button type="button" class="btn s" data-open="${c}">Received by team</button>`}
+  <div class="rcvf" hidden><label class="f">Where the material came from<select data-k="src">${['Picked up from godown','Directly from supplier','From another site','Other'].map(o=>`<option>${o}</option>`).join('')}</select></label><label class="f">Challan / bill no. <b>*</b><input data-k="ref"></label>
+  <label class="btn s" style="display:inline-flex;align-items:center">📷 Photo of challan *<input type="file" data-k="photo" accept="image/*" capture="environment" hidden></label><img data-k="prev" alt="" hidden style="max-width:120px;border-radius:8px;display:block;margin:6px 0">
+  <span class="inrow"><button type="button" class="btn s p" data-save="${c}">Save</button><button type="button" class="btn s" data-close="${c}">Cancel</button></span><p class="hint" data-k="err"></p></div></div>`}).join('')}
+function showGate(){const s=gateState();document.querySelectorAll('[name=work]').forEach(x=>{const lb=x.closest('label');let n=lb.querySelector('.ckn');if(!n){n=document.createElement('small');n.className='ckn';n.style.color='var(--bad)';lb.appendChild(n)}
+  const allow=!s.on||!s.g||workOk(s.g,x.value);x.disabled=!!(s.on&&s.g&&!allow);if(x.disabled)x.checked=false;lb.style.opacity=x.disabled?'.5':'';n.textContent=x.disabled?(x.value==='tc'?' (after all material is dispatched)':' (material not dispatched)'):''});
+ if(typeof drawSteps==='function'&&$('#steps').innerHTML)drawSteps(false);
+ const el=$('#info-gate');if(!el)return;drawRecv(s);const c=gateCheck();el.hidden=!c.msg;el.textContent=c.msg;el.className='info w'+(c.ok?'':' bad');return c}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-open],[data-close],[data-save],[data-undo]');if(!t||!t.closest('#recvbox'))return;const row=t.closest('.rcv'),f=row.querySelector('.rcvf');
+ if(t.dataset.open){f.hidden=false;return}if(t.dataset.close){f.hidden=true;return}
+ if(t.dataset.undo){delete RECV[t.dataset.undo];showGate();return}
+ const ref=f.querySelector('[data-k=ref]').value.trim(),src=f.querySelector('[data-k=src]').value,ph=f.dataset.photo||'';
+ if(!ref||!ph){f.querySelector('[data-k=err]').textContent='Challan/bill number and challan photo are both required';return}
+ RECV[t.dataset.save]={pid:$('#i-proj_id').value.trim(),src,ref,photo:ph,by:$('#i-tech').value.trim(),date:today()};showGate()});
+document.addEventListener('change',async e=>{const i=e.target;if(!i.closest||!i.closest('#recvbox')||i.dataset.k!=='photo'||!i.files[0])return;const f=i.closest('.rcvf'),d=await shrink(i.files[0]);f.dataset.photo=d;const im=f.querySelector('[data-k=prev]');im.src=d;im.hidden=!d});
 const isMod=x=>x&&('wp' in x||'voc' in x);
 const cap=x=>isMod(x)?n(x.wp):n(x.kw);
 const ukey=x=>(mkey(x)+'|'+cap(x)).toLowerCase();
@@ -332,10 +374,10 @@ const info=(k,t,ok)=>{const el=$('#info-'+k);if(!el)return;el.hidden=!t;el.class
 function findCust(v){v=String(v||'').trim();if(!v)return null;const u=v.toUpperCase();return M.customers.find(c=>String(c.id).toUpperCase()===u)||(digits(v).length===10?M.customers.find(c=>digits(c.phone)===digits(v)):null)}
 function applyCust(c,p){setv('cust_id',c.id);setv('c_name',c.name);setv('c_phone',c.phone);setv('c_addr',[c.addr,c.city,c.state,c.pin].filter(Boolean).join(', '));setv('c_cons',c.consumer);setv('c_meter',c.meter);setv('discom',c.discom);
  const ps=M.projects.filter(x=>x.cid===c.id);if(!p&&ps.length===1)p=ps[0];if(p){setv('proj_id',p.id);setv('sys_kw',p.kw)}else setv('sys_kw',c.kw);
- info('cust_id',`✓ ${c.id} — ${c.name} — details filled`+(p?` (project ${p.id}, ${p.kw||'?'} kW)`:ps.length>1?` • this customer has ${ps.length} projects, choose the Project ID`:''),true);kwCalc();siteHint();saveDraft()}
-function onCust(){const v=$('#i-cust_id').value;if(!v.trim())return info('cust_id','');const c=findCust(v);
+ info('cust_id',`✓ ${c.id} — ${c.name} — details filled`+(p?` (project ${p.id}, ${p.kw||'?'} kW)`:ps.length>1?` • this customer has ${ps.length} projects, choose the Project ID`:''),true);kwCalc();siteHint();showGate();saveDraft()}
+function onCust(){setTimeout(showGate,0);const v=$('#i-cust_id').value;if(!v.trim())return info('cust_id','');const c=findCust(v);
  if(c)applyCust(c);else info('cust_id',M.customers.length?'Code not found in master — enter details by hand':'Customer master not imported yet (Office dashboard → Master data) — enter details by hand',false)}
-function onProj(){const v=$('#i-proj_id').value.trim().toUpperCase();if(!v)return info('proj_id','');const p=M.projects.find(x=>String(x.id).toUpperCase()===v);
+function onProj(){setTimeout(showGate,0);const v=$('#i-proj_id').value.trim().toUpperCase();if(!v)return info('proj_id','');const p=M.projects.find(x=>String(x.id).toUpperCase()===v);
  if(!p)return info('proj_id','Project ID not found in master',false);info('proj_id','');const c=M.customers.find(x=>x.id===p.cid);if(c)applyCust(c,p);else{setv('cust_id',p.cid);setv('sys_kw',p.kw);siteHint()}}
 function findLib(list,v){v=String(v||'').trim().toLowerCase();if(!v)return null;let r=list.filter(x=>dkey(x).toLowerCase()===v);if(r.length)return r[0];
  r=list.filter(x=>mkey(x).toLowerCase()===v);if(!r.length)r=list.filter(x=>String(x.model).trim().toLowerCase()===v);return r.length===1?r[0]:r.length>1?'many':null}
@@ -444,14 +486,15 @@ async function exportRecs(list,label){const m=$('#csvmsg');if(!list.length){m.te
  const name=`solar-${label}-${who}-${today()}-${new Date().getHours()}${String(new Date().getMinutes()).padStart(2,'0')}.json`;
  const r=await saveFile(name,JSON.stringify({app:'solar-installation-report',v:1,exported:Date.now(),records:list}),'application/json');
  if(r==='cancel'){m.textContent='Sending cancelled.';return false}m.textContent=`${list.length} report(s) — file "${name}" is ready.`;return true}
-async function submit(){const f=data();if(hasW('tc')&&!signed){$('#review').insertAdjacentHTML('afterbegin','<div class="alert">Take the customer signature</div>');return}
- const rec={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),tech:f.tech,team:f.team||(techOf(f.tech)||{}).team||'',dev:DEV,work:curWork(),f,strs:hasW('tc')?strs.filter(s=>s.voc||s.n):[],photos:photos,sign:signed?cv.toDataURL('image/jpeg',0.5):'',alerts:alertsOf(f,hasW('tc')?strs:[]),sent:false};
- learn(f);$('#next').disabled=true;await IDB.put(rec);await reload();$('#next').disabled=false;
+async function submit(){const f=data();if(!gateCheck().ok){step=0;drawSteps();showGate();return}
+ if(hasW('tc')&&!signed){$('#review').insertAdjacentHTML('afterbegin','<div class="alert">Take the customer signature</div>');return}
+ const rec={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),tech:f.tech,team:f.team||(techOf(f.tech)||{}).team||'',dev:DEV,work:curWork(),recv:Object.entries(RECV).filter(([c,v])=>String(v.pid).toUpperCase()===String(f.proj_id||'').toUpperCase()).map(([c,v])=>({cat:c,src:v.src,ref:v.ref,photo:v.photo,by:v.by,date:v.date})),gate:(()=>{const g=gateOf(f.proj_id);return{on:gateOn(),appr:g.appr,disp:g.d,apprRef:g.apprRef,dispRef:g.dispRef,stage:g.stage}})(),f,strs:hasW('tc')?strs.filter(s=>s.voc||s.n):[],photos:photos,sign:signed?cv.toDataURL('image/jpeg',0.5):'',alerts:alertsOf(f,hasW('tc')?strs:[]),sent:false};
+ learn(f);if(rec.recv.length&&f.proj_id){M.gates=M.gates||{};const gg=M.gates[gateOf(f.proj_id).id]=M.gates[gateOf(f.proj_id).id]||{};rec.recv.forEach(x=>gg['r_'+x.cat]={by:x.by,date:x.date,src:x.src,ref:x.ref,rid:rec.id});saveM()}RECV={};$('#next').disabled=true;await IDB.put(rec);await reload();$('#next').disabled=false;
  try{localStorage.removeItem('sr_draft')}catch(e){}
  $('#frm').hidden=true;$('#steps').hidden=true;$('#bar').hidden=true;
  $('#done').hidden=false;$('#done').innerHTML=`<div class="okmsg"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="var(--okBg)"/><path d="m22 37 10 10 18-21" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Report saved on phone</h2><p>${esc(f.c_name)} — when you have internet, tap "Send to office".</p>${rec.alerts.length?`<p class="hint">${rec.alerts.length} warning(s)</p>`:''}<p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="sendNow" type="button">Send to office</button><button class="btn p" id="again" type="button">Start new site</button></p><p class="small" id="sendMsg"></p></div>`;
  $('#sendNow').onclick=async()=>{const l=pending();if(await exportRecs(l,'report')){for(const r of l){r.sent=true;r.sentAt=Date.now();await IDB.put(r)}await reload();$('#sendMsg').textContent=`${l.length} report(s) prepared for sending ✓`}else $('#sendMsg').textContent=$('#csvmsg').textContent};
- $('#again').onclick=()=>{$('#frm').reset();$('#i-i_date').value=today();$('#i-inv_max').value=1000;$('#i-tech').value=f.tech;$('#i-team').value=f.team||'';$('#gps').textContent='📍 Get my location';document.querySelectorAll('[id^=info-]').forEach(x=>x.hidden=true);setTimeout(serialCount,0);strs=[{n:'',voc:'',isc:''}];photos=[];drawPics();drawStrs();kwCalc();step=0;$('#frm').hidden=false;$('#steps').hidden=false;$('#bar').hidden=false;$('#done').hidden=true;drawSteps()}}
+ $('#again').onclick=()=>{RECV={};$('#frm').reset();$('#i-i_date').value=today();$('#i-inv_max').value=1000;$('#i-tech').value=f.tech;$('#i-team').value=f.team||'';$('#gps').textContent='📍 Get my location';document.querySelectorAll('[id^=info-]').forEach(x=>x.hidden=true);setTimeout(serialCount,0);strs=[{n:'',voc:'',isc:''}];photos=[];drawPics();drawStrs();kwCalc();step=0;$('#frm').hidden=false;$('#steps').hidden=false;$('#bar').hidden=false;$('#done').hidden=true;drawSteps()}}
 $('#sync').onclick=()=>tab(true);
 $('#exp').onclick=async()=>{const l=pending();if(await exportRecs(l,'report')){for(const r of l){r.sent=true;r.sentAt=Date.now();await IDB.put(r)}await reload()}};
 $('#bak').onclick=()=>exportRecs(records.filter(r=>!r.sample),'backup');
@@ -460,11 +503,11 @@ $('#imp').onchange=async e=>{let add=0,skip=0;const msgs=[],have=new Set(records
   if(/\.xlsx?$/i.test(file.name)){msgs.push(await importXlsx(file));mch=true;continue}
   if(/\.csv$/i.test(file.name)||!/^\s*[\[{]/.test(text)){msgs.push(await importCSV(text));mch=true;continue}
   const j=JSON.parse(text);
-  if(j.app==='solar-team-master'){const a=mergeCust(j.customers,j.projects,'Team master'),b=mergeLib(j.modules,j.inverters);mergeTechs(j.techs);if(Array.isArray(j.sites))M.sites=j.sites;msgs.push(`Team master: ${M.customers.length} customers, ${M.modules.length} modules, ${M.inverters.length} inverters (${a+b} new)`);mch=true;continue}
+  if(j.app==='solar-team-master'){const a=mergeCust(j.customers,j.projects,'Team master'),b=mergeLib(j.modules,j.inverters);mergeTechs(j.techs);if(Array.isArray(j.sites))M.sites=j.sites;if(j.gates&&typeof j.gates==='object')M.gates=j.gates;if(typeof j.gateOn==='boolean')M.gateOn=j.gateOn;if(typeof j.recvOn==='boolean')M.recvOn=j.recvOn;msgs.push(`Team master: ${M.customers.length} customers, ${M.modules.length} modules, ${M.inverters.length} inverters (${a+b} new)`);mch=true;continue}
   if(Array.isArray(j.customers)){const a=mergeCust(j.customers,j.projects,'Customer Master');msgs.push(`Customer Master: ${a} new, total ${M.customers.length} customers, ${M.projects.length} projects`);mch=true;continue}
   for(const r of (Array.isArray(j.records)?j.records:[])){
   if(!r||typeof r.id!=='string'||typeof r.f!=='object'||!r.f){skip++;continue}if(have.has(r.id)){skip++;continue}
-  r.sent=true;r.imported=Date.now();delete r.sample;await IDB.put(r);have.add(r.id);add++}}catch(err){skip++}}
+  r.sent=true;r.imported=Date.now();delete r.sample;await IDB.put(r);have.add(r.id);add++;if(Array.isArray(r.recv)&&r.recv.length&&r.f.proj_id){M.gates=M.gates||{};const gid=gateOf(r.f.proj_id).id,gg=M.gates[gid]=M.gates[gid]||{};r.recv.forEach(x=>{if(x&&x.cat)gg['r_'+x.cat]={by:x.by||r.tech,team:teamOf(r),date:x.date||r.f.i_date,src:x.src||'',ref:x.ref||'',rid:r.id}});mch=true}}}catch(err){skip++}}
  e.target.value='';if(mch)saveM();await reload();if(add||!msgs.length)msgs.unshift(`${add} new report(s) imported`+(skip?`, ${skip} skipped (already present or invalid)`:''));$('#csvmsg').textContent=msgs.join(' • ')+'.'};
 
 /* ---------- office ---------- */
@@ -504,6 +547,7 @@ $('#rows').onclick=e=>{const b=e.target.closest('[data-site]');if(b)siteDetail(b
 function siteDetail(k){const s=sitesOf(records).find(x=>x.k===k);if(!s)return;const r=s.last,dn=new Map(siteDone(s).map(d=>[d.w,d.by]));
  const MK=['p_qty','dc_cable','ac_cable','earth_cable','struct_kg','earth_kit','la','acdb','dcdb','mc4','conduit'];
  $('#dlg').innerHTML=`<div role="dialog" aria-label="Site details"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h2 style="margin:0;font-size:24px">${esc(r.f.c_name)}</h2><p class="small" style="margin:2px 0 0">${esc([r.f.cust_id,r.f.proj_id].filter(Boolean).join(' / '))} • ${s.kw.toFixed(2)} kWp • ${s.left.length?'<span class="tag wn">In progress</span>':'<span class="tag ok">Complete</span>'}</p></div><button class="btn s" id="cls">Close</button></div>
+ ${(()=>{const g=gateOf(r.f.proj_id);return r.f.proj_id?`<div class="info${g.appr&&g.dispAll?'':' bad'}" style="margin-top:8px">Permission: Approval ${g.appr?'✓':'✗'}${g.apprRef?' ('+esc(g.apprRef)+')':''} • Dispatch: ${DCATS.map(([c,x])=>esc(x)+' '+(g.d[c]?'✓':'✗')).join(', ')}${g.dispRef?' ('+esc(g.dispRef)+')':''}</div>`:''})()}
  <h3>Work stages</h3>${ALLW.map(w=>`<div class="stg"><b>${dn.has(w)?'✓':'○'}</b><span>${esc(wName(w))} — <span class="small">${dn.has(w)?esc(dn.get(w)):(w==='st'&&s.fab&&s.fab.s!=='done'?esc('Structure fabrication: '+disp('fab_status',s.fab.s)):'Pending')}</span></span></div>`).join('')}
  ${s.fab?`<div class="info${s.fab.s==='done'?'':' no'}" style="margin-top:8px">Structure fabrication: ${esc(disp('struct_src',s.fab.src))} — ${esc(disp('fab_status',s.fab.s))} (${esc(s.fab.by)})${s.fab.note?'<br>'+esc(s.fab.note):''}</div>`:''}
  ${s.v.flatMap(x=>(x.alerts||[]).map(a=>`<div class="alert">⚠ ${esc(x.f.i_date)}: ${esc(a)}</div>`)).join('')}
@@ -514,6 +558,7 @@ function detail(r){if(!r)return;const kv=keys=>`<div class="kv">${keys.filter(k=
  const mv=n(r.f.m_voc);
  $('#dlg').innerHTML=`<div role="dialog" aria-label="Installation details"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h2 style="margin:0;font-size:24px">${esc(r.f.c_name)}</h2><p class="small" style="margin:2px 0 0">${r.f.cust_id?esc(r.f.cust_id)+(r.f.proj_id?' / '+esc(r.f.proj_id):'')+' • ':''}${esc(r.f.i_date)} • ${esc(r.tech)}${teamOf(r)?' ('+esc(teamOf(r))+')':''}${r.dev?' • '+esc(r.dev):''} • ${kwOf(r).toFixed(2)} kWp<br>${esc(worksOf(r).map(wName).join(', '))}</p></div><span style="display:flex;gap:8px"><button class="btn s" id="delr">Delete</button><button class="btn s" id="cls">Close</button></span></div>
  ${(r.alerts||[]).map(a=>`<div class="alert">⚠ ${esc(a)}</div>`).join('')}
+ ${(r.recv||[]).length?`<h3>Material received by the team</h3>${r.recv.map(x=>`<div class="info no" style="margin:4px 0">${esc((DCATS.find(d=>d[0]===x.cat)||[x.cat,x.cat])[1])}: ${esc([x.src,x.ref,x.by,x.date].filter(Boolean).join(' • '))}${/^data:image\//.test(x.photo||'')?`<br><img src="${esc(x.photo)}" alt="challan" style="max-width:160px;border-radius:8px;margin-top:4px">`:''}</div>`).join('')}`:''}
  <h3>Site</h3>${kv(F.s0.map(d=>d[0]).filter(k=>!['tech','team','work','cust_id','proj_id'].includes(k)))}<h3>Material</h3>${kv([...F.sst,...F.spm,...F.sdc,...F.sea].map(d=>d[0]))}
  <h3>String readings</h3><table class="reg"><thead><tr><th>Strings</th><th class="r">panels</th><th class="r">Expected Voc</th><th class="r">Measured Voc</th><th class="r">Isc</th></tr></thead><tbody>${(r.strs||[]).map((s,i)=>`<tr><td>S${i+1}</td><td class="r num">${esc(s.n)}</td><td class="r num">${mv&&n(s.n)?(mv*n(s.n)).toFixed(0)+' V':'–'}</td><td class="r num">${esc(s.voc)} V</td><td class="r num">${esc(s.isc)} A</td></tr>`).join('')}</tbody></table>
  <h3>Testing</h3>${kv([...F.s2a,...F.s2b,...F.s3].map(d=>d[0]))}
@@ -526,8 +571,8 @@ $('#dlg').onclick=e=>{if(e.target.id==='dlg'){$('#dlg').hidden=true;return}const
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=true});
 
 function csv(){const keys=['cust_id','proj_id','i_date','tech','team','work',...F.s0.map(d=>d[0]).filter(k=>!['tech','team','work','i_date','cust_id','proj_id'].includes(k)),...F.sst.map(d=>d[0]),...F.spm.map(d=>d[0]),...F.sdc.map(d=>d[0]),...F.sea.map(d=>d[0]),...F.s2a.map(d=>d[0]),...F.s2b.map(d=>d[0]),...F.s3.map(d=>d[0])];
- const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const EN={cust_id:'Customer ID',proj_id:'Project ID',i_date:'Installation Date',tech:'Technician',team:'Team',work:'Work Done'};const head=[...keys.map(k=>EN[k]||LABEL[k].split(' — ')[0]),'Total kWp','Strings (panels/Voc/Isc)','warning(s)','Report ID','Device'];
- return '﻿'+[head.map(q).join(','),...records.map(r=>[...keys.map(k=>k==='tech'?r.tech:k==='team'?teamOf(r):k==='work'?worksOf(r).map(wName).join('; '):disp(k,r.f[k])),kwOf(r).toFixed(2),(r.strs||[]).map((s,i)=>`S${i+1}: ${s.n}/${s.voc}V/${s.isc}A`).join('; '),(r.alerts||[]).join('; '),r.id,r.dev||''].map(q).join(','))].join('\r\n')}
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const EN={cust_id:'Customer ID',proj_id:'Project ID',i_date:'Installation Date',tech:'Technician',team:'Team',work:'Work Done'};const head=[...keys.map(k=>EN[k]||LABEL[k].split(' — ')[0]),'Total kWp','Strings (panels/Voc/Isc)','warning(s)','Report ID','Device','Received by Team'];
+ return '﻿'+[head.map(q).join(','),...records.map(r=>[...keys.map(k=>k==='tech'?r.tech:k==='team'?teamOf(r):k==='work'?worksOf(r).map(wName).join('; '):disp(k,r.f[k])),kwOf(r).toFixed(2),(r.strs||[]).map((s,i)=>`S${i+1}: ${s.n}/${s.voc}V/${s.isc}A`).join('; '),(r.alerts||[]).join('; '),r.id,r.dev||'',(r.recv||[]).map(x=>((DCATS.find(d=>d[0]===x.cat)||[0,x.cat])[1])+': '+[x.src,x.ref,x.by].filter(Boolean).join(' / ')).join('; ')].map(q).join(','))].join('\r\n')}
 $('#csv').onclick=async()=>{await saveFile(`solar-installations-${today()}.csv`,csv(),'text/csv');$('#csvmsg').textContent='CSV file ready; open it in Excel.'};
 
 $('#scsv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Customer ID','Project ID','Customer','Installation Date','Technician','Team','Item','Make','Model','Serial No','Report ID']];
@@ -535,7 +580,13 @@ $('#scsv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"'
  await saveFile(`solar-serial-numbers-${today()}.csv`,'﻿'+rows.map(x=>x.map(q).join(',')).join('\r\n'),'text/csv');$('#csvmsg').textContent=`${rows.length-1} serial numbers exported to CSV.`};
 
 /* ---------- master data office UI ---------- */
-function drawMaster(){const s=$('#msum');if(!s)return;$('#tlist').innerHTML=M.techs.map((t,i)=>`<tr><td>${esc(t.name)}</td><td>${esc(t.team)}</td><td>${esc(t.phone)}</td><td><span style="display:flex;gap:6px"><button class="btn s" type="button" data-ted="${i}">Edit</button><button class="btn s" type="button" data-tdel="${i}">Delete</button></span></td></tr>`).join('')||'<tr><td colspan="4" class="small">No technicians yet — enter name and team above</td></tr>';s.textContent=`— ${M.techs.length} technicians, ${M.customers.length} customers, ${M.projects.length} projects, ${M.modules.length} modules, ${M.inverters.length} inverters`+(M.updated?` • updated ${new Date(M.updated).toLocaleDateString('en-IN')}`:'');
+function drawGates(){const gl=$('#glist');if(!gl)return;$('#gateOn').checked=gateOn();$('#recvOn').checked=recvOn();const q=($('#gq').value||'').trim().toLowerCase(),all=$('#gall').checked;
+ const rows=M.projects.filter(p=>{const c=M.customers.find(x=>x.id===p.cid)||{};if(!all&&!q&&stIdx(p.stage)>=6)return false;return !q||[p.id,p.cid,c.name,c.phone].join(' ').toLowerCase().includes(q)}).slice(0,300);
+ const inp=(pid,f,v,ph,t)=>`<input data-pid="${esc(pid)}" data-f="${f}" type="${t}" value="${esc(v)}" placeholder="${ph}" style="width:100%;min-height:36px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:13px">`;
+ gl.innerHTML=rows.map(p=>{const g=gateOf(p.id),c=M.customers.find(x=>x.id===p.cid)||{};return `<tr><td class="num">${esc(p.id)}</td><td>${esc(c.name||p.cid)}<br><span class="small">${esc(p.cid)}</span></td><td>${esc(p.stage||'–')}</td>
+ <td><input type="checkbox" data-pid="${esc(p.id)}" data-f="appr" ${g.appr?'checked':''} style="width:20px;height:20px"></td><td>${inp(p.id,'apprDate',g.apprDate,'','date')}${inp(p.id,'apprRef',g.apprRef,'Approval no.','text')}</td>
+ <td style="white-space:nowrap">${DCATS.map(([c,x])=>`<label style="display:flex;gap:6px;align-items:center;font-size:13px;min-height:28px"><input type="checkbox" data-pid="${esc(p.id)}" data-f="d_${c}" ${g.d[c]?'checked':''} style="width:18px;height:18px"> ${esc(x)}</label>${g.r[c]&&!g.d[c]?`<div class="small" style="background:var(--warnBg);color:var(--ink);padding:2px 6px;border-radius:6px;white-space:normal">Received by team: ${esc([g.r[c].date,g.r[c].by,g.r[c].ref].filter(Boolean).join(', '))} — to confirm</div>`:''}`).join('')}</td><td>${inp(p.id,'dispDate',g.dispDate,'','date')}${inp(p.id,'dispRef',g.dispRef,'Challan no.','text')}</td></tr>`}).join('')||'<tr><td colspan="7" class="small">No projects — import the Customer Master first</td></tr>'}
+function drawMaster(){const s=$('#msum');if(!s)return;drawGates();$('#tlist').innerHTML=M.techs.map((t,i)=>`<tr><td>${esc(t.name)}</td><td>${esc(t.team)}</td><td>${esc(t.phone)}</td><td><span style="display:flex;gap:6px"><button class="btn s" type="button" data-ted="${i}">Edit</button><button class="btn s" type="button" data-tdel="${i}">Delete</button></span></td></tr>`).join('')||'<tr><td colspan="4" class="small">No technicians yet — enter name and team above</td></tr>';s.textContent=`— ${M.techs.length} technicians, ${M.customers.length} customers, ${M.projects.length} projects, ${M.modules.length} modules, ${M.inverters.length} inverters`+(M.updated?` • updated ${new Date(M.updated).toLocaleDateString('en-IN')}`:'');
  const del=(t,i)=>`<span style="display:flex;gap:6px"><button class="btn s" type="button" data-ed="${t}" data-i="${i}">Edit</button><button class="btn s" type="button" data-del="${t}" data-i="${i}">Delete</button></span>`;
  $('#mlist').innerHTML=M.modules.map((m,i)=>`<tr><td>${esc(m.make)}</td><td>${esc(m.model)}</td><td class="num">${esc(m.wp)}</td><td>${esc(m.type)}</td><td class="num">${esc(m.voc)}</td><td class="num">${esc(m.isc)}</td><td class="num">${esc(m.vmp||'')}</td><td class="num">${esc(m.imp||'')}</td><td>${m.src==='field'?'<span class="small">from field</span> ':''}${del('m',i)}</td></tr>`).join('')||'<tr><td colspan="9" class="small">No modules yet — add above or import the template CSV</td></tr>';
  $('#vlist').innerHTML=M.inverters.map((v,i)=>`<tr><td>${esc(v.make)}</td><td>${esc(v.model)}</td><td class="num">${esc(v.kw)}</td><td class="num">${esc(v.maxdc)}</td><td>${esc(v.mppt||'')}</td><td>${v.src==='field'?'<span class="small">from field</span> ':''}${del('v',i)}</td></tr>`).join('')||'<tr><td colspan="6" class="small">No inverters yet</td></tr>'}
@@ -558,12 +609,14 @@ $('#tadd').onclick=()=>{const o={};$('#tfm').querySelectorAll('[data-k]').forEac
  if(TED>=0){M.techs[TED]=o;$('#csvmsg').textContent='Updated: '+o.name+' ('+o.team+')'}else{M.techs.push(o);$('#csvmsg').textContent='Added: '+o.name+' ('+o.team+')'}setTEdit(-1);saveM();drawOffice()};
 $('#tcan').onclick=()=>{setTEdit(-1);$('#csvmsg').textContent=''};
 $('#tlist').addEventListener('click',e=>{const ed=e.target.closest('[data-ted]');if(ed){setTEdit(+ed.dataset.ted);return}const d=e.target.closest('[data-tdel]');if(!d)return;const i=+d.dataset.tdel;if(!confirm('Remove from list: '+M.techs[i].name+'?'))return;M.techs.splice(i,1);if(TED===i)setTEdit(-1);else if(TED>i)TED--;saveM();drawOffice()});
+$('#gateOn').onchange=e=>{M.gateOn=e.target.checked;saveM()};$('#recvOn').onchange=e=>{M.recvOn=e.target.checked;saveM()};$('#gq').oninput=drawGates;$('#gall').onchange=drawGates;
+$('#glist').addEventListener('change',e=>{const el=e.target,pid=el.dataset.pid,f=el.dataset.f;if(!pid||!f)return;M.gates=M.gates||{};const g=M.gates[pid]=M.gates[pid]||{};g[f]=el.type==='checkbox'?el.checked:el.value.trim();saveM()});
 $('#maddm').onclick=()=>addLib('m',['make','model','wp','voc','isc']);
 $('#maddv').onclick=()=>addLib('v',['make','model','kw','maxdc']);
 $('#mcan').onclick=()=>{setEdit('m',-1);libMsg('')};$('#vcan').onclick=()=>{setEdit('v',-1);libMsg('')};
 $('#mbox').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if(ed){setEdit(ed.dataset.ed,+ed.dataset.i);return}
  const b=e.target.closest('[data-del]');if(!b)return;const t=b.dataset.del,list=t==='m'?M.modules:M.inverters,i=+b.dataset.i;if(!confirm('Remove from library: '+dkey(list[i])+'?'))return;list.splice(i,1);if(ED[t]===i)setEdit(t,-1);else if(ED[t]>i)ED[t]--;saveM()});
-$('#mexp').onclick=async()=>{const r=await saveFile(`solar-team-master-${today()}.json`,JSON.stringify({app:'solar-team-master',v:1,exported:Date.now(),customers:M.customers,projects:M.projects,modules:M.modules,inverters:M.inverters,techs:M.techs,sites:sitesOf(records.filter(r=>!r.sample)).map(s=>({k:s.k,done:siteDone(s),fab:s.fab}))}),'application/json');if(r!=='cancel')$('#csvmsg').textContent='Team master file ready — technicians should "Import" it in their app.'};
+$('#mexp').onclick=async()=>{const r=await saveFile(`solar-team-master-${today()}.json`,JSON.stringify({app:'solar-team-master',v:1,exported:Date.now(),customers:M.customers,projects:M.projects,modules:M.modules,inverters:M.inverters,techs:M.techs,sites:sitesOf(records.filter(r=>!r.sample)).map(s=>({k:s.k,done:siteDone(s),fab:s.fab})),gates:M.gates,gateOn:gateOn(),recvOn:recvOn()}),'application/json');if(r!=='cancel')$('#csvmsg').textContent='Team master file ready — technicians should "Import" it in their app.'};
 $('#mtpl').onclick=()=>saveFile('module-inverter-library-template.csv','﻿Item,Make,Model,Wp,Type,Voc,Isc,Vmp,Imp,kW,Max DC V,MPPT\r\nModule,ABC Solar,ABC-550-TOPCon,550,TOPCon,49.6,14.1,41.6,13.2,,,\r\nInverter,XYZ Power,XYZ-5K,,,,,,,5,600,90-550\r\n','text/csv');
 
 /* ---------- import helpers ---------- */
