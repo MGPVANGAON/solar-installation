@@ -1,7 +1,7 @@
 {
-  "name": "MAHALAXMI ENT – इंस्टॉलेशन रिपोर्ट",
-  "short_name": "इंस्टॉलेशन",
-  "description": "रूफटॉप सोलर इंस्टॉलेशन रिपोर्ट — फ़ील्ड टीम के लिए",
+  "name": "MAHALAXMI ENT – Installation Report",
+  "short_name": "Installation",
+  "description": "Rooftop solar installation report for field teams",
   "id": "./",
   "start_url": "./",
   "scope": "./",

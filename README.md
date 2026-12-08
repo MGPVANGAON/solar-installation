@@ -1,9 +1,9 @@
 # MAHALAXMI ENT – Installation Report
 
-रूफटॉप सोलर इंस्टॉलेशन रिपोर्ट का मोबाइल ऐप (फ़ील्ड टीम के लिए)।
+Rooftop solar installation report app for field teams.
 
-- हिंदी: https://mgpvangaon.github.io/solar-installation/
-- English: https://mgpvangaon.github.io/solar-installation/en.html
+- English (default): https://mgpvangaon.github.io/solar-installation/
+- हिंदी: https://mgpvangaon.github.io/solar-installation/hi.html
 
-रिपोर्ट, कस्टमर और फ़ोटो सिर्फ़ फ़ोन/कंप्यूटर के ब्राउज़र में सेव होते हैं; इस repository में कोई कस्टमर डेटा नहीं है।
-नया वर्ज़न: Add file → Upload files → वही नाम वाली फ़ाइल डालें → Commit changes।
+Reports, customers and photos are saved only in the browser of each phone/computer; this repository holds no customer data.
+New version: Add file → Upload files → upload the file with the same name → Commit changes.
