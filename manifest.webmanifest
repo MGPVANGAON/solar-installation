@@ -1,7 +1,7 @@
 {
-  "name": "MAHALAXMI ENT – Installation Report",
-  "short_name": "Installation",
-  "description": "Rooftop solar installation report for field teams",
+  "name": "Mahalaxmi Installation Report",
+  "short_name": "Mahalaxmi",
+  "description": "Mahalaxmi rooftop solar installation report for field teams",
   "id": "./",
   "start_url": "./",
   "scope": "./",
